@@ -100,6 +100,17 @@ budget:
   max_cost_usd: 0.01
   max_latency_s: 60
 
+# Public demo server (neuroroute.server). Per-IP limits plus a global daily cap so a hosted demo
+# can never exhaust the free API quotas the eval depends on.
+server:
+  rate_per_minute: 6
+  rate_per_day: 60
+  daily_queries: 300
+  max_concurrency: 4
+  max_text_chars: 1000
+  max_image_mb: 4
+  max_audio_mb: 10
+
 paths:
   cache_dir: .cache/llm
   data_dir: data

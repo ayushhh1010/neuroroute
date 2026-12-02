@@ -88,6 +88,18 @@ class BudgetSpec(BaseModel):
     max_latency_s: float = 60.0
 
 
+class ServerSpec(BaseModel):
+    """Public demo guard rails (per-IP rate limit, global daily cap, input size limits)."""
+
+    rate_per_minute: int = 6
+    rate_per_day: int = 60
+    daily_queries: int = 300  # global cap: keeps a public demo inside free API quotas
+    max_concurrency: int = 4
+    max_text_chars: int = 1000
+    max_image_mb: float = 4.0
+    max_audio_mb: float = 10.0
+
+
 class PathsSpec(BaseModel):
     cache_dir: str = ".cache/llm"
     data_dir: str = "data"
@@ -108,6 +120,7 @@ class Settings(BaseModel):
     tools: ToolsSpec = Field(default_factory=ToolsSpec)
     router: RouterSpec = Field(default_factory=RouterSpec)
     budget: BudgetSpec = Field(default_factory=BudgetSpec)
+    server: ServerSpec = Field(default_factory=ServerSpec)
     paths: PathsSpec = Field(default_factory=PathsSpec)
     config_hash: str = ""
 

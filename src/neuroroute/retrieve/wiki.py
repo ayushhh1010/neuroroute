@@ -18,9 +18,7 @@ from neuroroute.retrieve.bm25 import Passage
 
 API = "https://en.wikipedia.org/w/api.php"
 # Wikimedia User-Agent policy: client name/version, contact info, then the HTTP library.
-USER_AGENT = (
-    f"NeuroRoute/0.1 (https://github.com/ayushhh1010/neuroroute) httpx/{httpx.__version__}"
-)
+USER_AGENT = f"NeuroRoute/0.1 (https://github.com/ayushhh1010/neuroroute) httpx/{httpx.__version__}"
 
 
 class WikiRetriever:

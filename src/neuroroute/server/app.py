@@ -1,0 +1,228 @@
+"""HTTP API for the NeuroRoute demo.
+
+  GET  /api/health    profile, tier models, remaining daily live queries
+  GET  /api/presets   example questions for the UI
+  POST /api/ask       multipart form (text, optional image or audio file); the response is a
+                      server-sent event stream of executor events, ending with ``final``
+                      (or ``error``)
+
+If ``web/dist`` exists (the built React app) it is served at ``/``, so one container hosts both.
+
+Guard rails for a public instance: per-client rate limit, a global daily cap on live queries,
+a concurrency cap, and input size limits (all in ``configs/default.yaml`` under ``server``).
+
+Environment:
+  NEUROROUTE_PROFILE       "hosted" on a GPU-less host (API-only tiers)
+  NEUROROUTE_CORS_ORIGINS  comma-separated allowed origins (default "*": no cookies are used)
+  NEUROROUTE_TRUST_PROXY   "1" behind a reverse proxy: rate-limit by the first X-Forwarded-For
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import logging
+import os
+import uuid
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Annotated, Any
+
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.background import BackgroundTask
+
+from neuroroute import __version__
+from neuroroute.config import ROOT, Settings, load_settings
+from neuroroute.core.types import Query
+from neuroroute.engine import Engine
+from neuroroute.estimator import Estimator
+from neuroroute.llm.client import LLMClient
+from neuroroute.planner import RulesPolicy
+from neuroroute.server.guard import DailyQuota, RateLimiter
+
+log = logging.getLogger(__name__)
+
+IMAGE_TYPES = {"image/png", "image/jpeg", "image/webp", "image/gif"}
+AUDIO_SUFFIXES = {".wav", ".mp3", ".m4a", ".ogg", ".webm", ".flac", ".mp4", ".mpeg", ".mpga"}
+
+
+def default_engine(settings: Settings) -> Engine:
+    return Engine(
+        settings,
+        LLMClient(settings, allow_fallback=True),
+        Estimator.from_dir(settings.path("models_dir")),
+        RulesPolicy(settings),
+    )
+
+
+def _sse(event: dict[str, Any]) -> bytes:
+    return f"event: {event['type']}\ndata: {json.dumps(event, default=str)}\n\n".encode()
+
+
+def create_app(
+    settings: Settings | None = None,
+    engine_factory: Callable[[Settings], Engine] = default_engine,
+    *,
+    warmup: bool = True,
+    static_dir: Path | None = None,
+) -> FastAPI:
+    settings = settings or load_settings()
+    srv = settings.server
+    limiter = RateLimiter(srv.rate_per_minute, srv.rate_per_day)
+    quota = DailyQuota(srv.daily_queries)
+    slots = asyncio.Semaphore(srv.max_concurrency)
+    trust_proxy = os.environ.get("NEUROROUTE_TRUST_PROXY") == "1"
+    state: dict[str, Engine] = {}
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        engine = engine_factory(settings)
+        if warmup:
+            await engine.warmup()
+        state["engine"] = engine
+        try:
+            yield
+        finally:
+            await engine.aclose()
+
+    app = FastAPI(title="NeuroRoute", version=__version__, lifespan=lifespan)
+    origins = [o.strip() for o in os.environ.get("NEUROROUTE_CORS_ORIGINS", "*").split(",")]
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=origins,
+        allow_methods=["GET", "POST"],
+        allow_headers=["*"],
+        allow_credentials=False,
+    )
+
+    def client_key(request: Request) -> str:
+        if trust_proxy:
+            fwd = request.headers.get("x-forwarded-for", "")
+            if fwd:
+                return fwd.split(",")[0].strip()
+        return request.client.host if request.client else "unknown"
+
+    @app.get("/api/health")
+    async def health() -> dict[str, Any]:
+        return {
+            "status": "ok",
+            "version": __version__,
+            "profile": settings.profile,
+            "tiers": {k: v.model for k, v in settings.tiers().items()},
+            "daily_queries_remaining": quota.remaining,
+            "ready": "engine" in state,
+        }
+
+    @app.get("/api/presets")
+    async def presets() -> list[dict[str, Any]]:
+        path = ROOT / "configs" / "presets.json"
+        if not path.exists():
+            return []
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    @app.post("/api/ask")
+    async def ask(
+        request: Request,
+        text: Annotated[str, Form()] = "",
+        image: Annotated[UploadFile | None, File()] = None,
+        audio: Annotated[UploadFile | None, File()] = None,
+    ) -> StreamingResponse:
+        text = text.strip()
+        if len(text) > srv.max_text_chars:
+            raise HTTPException(413, f"question longer than {srv.max_text_chars} characters")
+        if image is not None and audio is not None:
+            raise HTTPException(400, "send an image or an audio clip, not both")
+        q = Query(id=f"live-{uuid.uuid4().hex[:10]}", text=text)
+        if image is not None:
+            if image.content_type not in IMAGE_TYPES:
+                raise HTTPException(415, f"unsupported image type {image.content_type!r}")
+            q.image = await _read_limited(image, srv.max_image_mb)
+            q.image_mime = image.content_type
+        if audio is not None:
+            if Path(audio.filename or "").suffix.lower() not in AUDIO_SUFFIXES:
+                raise HTTPException(415, "unsupported audio file type")
+            q.audio = await _read_limited(audio, srv.max_audio_mb)
+            q.audio_filename = Path(audio.filename or "audio.wav").name
+        if not text and q.image is None and q.audio is None:
+            raise HTTPException(400, "empty question")
+
+        decision = limiter.check(client_key(request))
+        if not decision.allowed:
+            raise HTTPException(
+                429, decision.reason, headers={"Retry-After": str(int(decision.retry_after_s) + 1)}
+            )
+        if "engine" not in state:
+            raise HTTPException(503, "engine is starting; retry in a few seconds")
+        try:
+            await asyncio.wait_for(slots.acquire(), timeout=15)
+        except TimeoutError as exc:
+            raise HTTPException(503, "busy; retry shortly", headers={"Retry-After": "10"}) from exc
+        allowed = quota.take()
+        if not allowed.allowed:
+            slots.release()
+            raise HTTPException(429, allowed.reason)
+
+        engine = state["engine"]
+        released = False
+
+        def release() -> None:
+            # Idempotent: runs from the generator's finally *and* as a background task, so a
+            # client that disconnects before the stream starts cannot leak a slot.
+            nonlocal released
+            if not released:
+                released = True
+                slots.release()
+
+        async def events() -> AsyncIterator[bytes]:
+            try:
+                async for ev in engine.stream(q):
+                    yield _sse(ev)
+            except Exception as exc:  # report, never leak a traceback to the client
+                log.exception("query %s failed", q.id)
+                yield _sse({"type": "error", "message": f"{type(exc).__name__}: query failed"})
+            finally:
+                release()
+
+        return StreamingResponse(
+            events(),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+            background=BackgroundTask(release),
+        )
+
+    @app.exception_handler(HTTPException)
+    async def http_error(_: Request, exc: HTTPException) -> JSONResponse:
+        return JSONResponse(
+            {"error": exc.detail}, status_code=exc.status_code, headers=exc.headers or {}
+        )
+
+    web = static_dir or ROOT / "web" / "dist"
+    if web.is_dir():
+        app.mount("/", StaticFiles(directory=web, html=True), name="web")
+    return app
+
+
+async def _read_limited(upload: UploadFile, max_mb: float) -> bytes:
+    limit = int(max_mb * 1024 * 1024)
+    data = await upload.read(limit + 1)
+    if len(data) > limit:
+        raise HTTPException(413, f"file larger than {max_mb:g} MB")
+    return data
+
+
+def main() -> None:
+    import uvicorn
+
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
+    )
+    port = int(os.environ.get("PORT", "8000"))
+    uvicorn.run(create_app(), host=os.environ.get("HOST", "0.0.0.0"), port=port)
+
+
+if __name__ == "__main__":
+    main()
