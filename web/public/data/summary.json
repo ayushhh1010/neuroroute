@@ -1,0 +1,126 @@
+{
+ "split": "test",
+ "generated": "2026-12-02",
+ "note": "Accuracy: exact match or containment for QA, numeric match for GSM8K. Cost: estimated from list prices, local models at $0. Latency: sum of recorded warm step latencies (local model-load time excluded and reported separately). CI: bootstrap, 2,000 resamples. NeuroRoute tuned / budget: settings fitted on the 100-question dev split only (eval/tune.py); these numbers are the single run on the 200 held-out test questions. Untuned rules: the hand-set thresholds before tuning.",
+ "policies": [
+  {
+   "name": "tuned",
+   "n": 200,
+   "accuracy": 0.635,
+   "ci_low": 0.565,
+   "ci_high": 0.705,
+   "per_slice": {
+    "easy": 0.3880597014925373,
+    "multihop": 0.5671641791044776,
+    "math": 0.9545454545454546
+   },
+   "cost_per_query": 0.00022541490000000002,
+   "cost_proxy_per_query": 0.00024024890000000002,
+   "p50_ms": 1353.1961000007868,
+   "p95_ms": 4842.158799996469,
+   "large_call_rate": 0.825
+  },
+  {
+   "name": "tuned-budget",
+   "n": 200,
+   "accuracy": 0.615,
+   "ci_low": 0.545,
+   "ci_high": 0.68,
+   "per_slice": {
+    "easy": 0.3880597014925373,
+    "multihop": 0.5074626865671642,
+    "math": 0.9545454545454546
+   },
+   "cost_per_query": 0.00015254835,
+   "cost_proxy_per_query": 0.00019665185000000002,
+   "p50_ms": 1596.2383999983622,
+   "p95_ms": 5701.644900003885,
+   "large_call_rate": 0.53
+  },
+  {
+   "name": "rules",
+   "n": 200,
+   "accuracy": 0.5,
+   "ci_low": 0.435,
+   "ci_high": 0.57,
+   "per_slice": {
+    "easy": 0.14925373134328357,
+    "multihop": 0.5223880597014925,
+    "math": 0.8333333333333334
+   },
+   "cost_per_query": 4.816245e-05,
+   "cost_proxy_per_query": 0.00011503645,
+   "p50_ms": 1555.1837000002706,
+   "p95_ms": 40364.88139999801,
+   "large_call_rate": 0.12
+  },
+  {
+   "name": "cascade",
+   "n": 200,
+   "accuracy": 0.42,
+   "ci_low": 0.355,
+   "ci_high": 0.49,
+   "per_slice": {
+    "easy": 0.14925373134328357,
+    "multihop": 0.373134328358209,
+    "math": 0.7424242424242424
+   },
+   "cost_per_query": 2.694545e-05,
+   "cost_proxy_per_query": 9.78027e-05,
+   "p50_ms": 743.0909000004249,
+   "p95_ms": 29173.808800000188,
+   "large_call_rate": 0.025
+  },
+  {
+   "name": "always-small",
+   "n": 200,
+   "accuracy": 0.365,
+   "ci_low": 0.3,
+   "ci_high": 0.43,
+   "per_slice": {
+    "easy": 0.1791044776119403,
+    "multihop": 0.373134328358209,
+    "math": 0.5454545454545454
+   },
+   "cost_per_query": 0.0,
+   "cost_proxy_per_query": 2.6142250000000002e-05,
+   "p50_ms": 827.068150001196,
+   "p95_ms": 2390.043399998831,
+   "large_call_rate": 0
+  },
+  {
+   "name": "always-medium",
+   "n": 200,
+   "accuracy": 0.435,
+   "ci_low": 0.365,
+   "ci_high": 0.505,
+   "per_slice": {
+    "easy": 0.2537313432835821,
+    "multihop": 0.4626865671641791,
+    "math": 0.5909090909090909
+   },
+   "cost_per_query": 0.0,
+   "cost_proxy_per_query": 3.0150750000000003e-05,
+   "p50_ms": 1872.2919000010734,
+   "p95_ms": 13798.95939999733,
+   "large_call_rate": 0
+  },
+  {
+   "name": "always-large",
+   "n": 200,
+   "accuracy": 0.635,
+   "ci_low": 0.57,
+   "ci_high": 0.7,
+   "per_slice": {
+    "easy": 0.3880597014925373,
+    "multihop": 0.5671641791044776,
+    "math": 0.9545454545454546
+   },
+   "cost_per_query": 0.00023323735,
+   "cost_proxy_per_query": 0.00023323735,
+   "p50_ms": 793.8600499996937,
+   "p95_ms": 2075.303499999791,
+   "large_call_rate": 1
+  }
+ ]
+}

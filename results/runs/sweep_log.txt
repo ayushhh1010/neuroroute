@@ -1,0 +1,101 @@
+2026-12-02 13:23:33,104 INFO eval.run: sweep tier=small: 297 rung runs to do
+2026-12-02 13:23:33,803 INFO eval.run: sweep tier=large: 192 rung runs to do
+2026-12-02 13:23:41,548 INFO eval.run:   sweep large 10/192
+2026-12-02 13:23:55,314 INFO eval.run:   sweep small 10/297
+2026-12-02 13:24:05,399 INFO eval.run:   sweep small 20/297
+2026-12-02 13:24:15,543 INFO eval.run:   sweep small 30/297
+2026-12-02 13:24:25,974 INFO eval.run:   sweep large 20/192
+2026-12-02 13:24:26,780 INFO eval.run:   sweep small 40/297
+2026-12-02 13:24:38,440 INFO eval.run:   sweep small 50/297
+2026-12-02 13:24:49,138 INFO eval.run:   sweep small 60/297
+2026-12-02 13:25:02,215 INFO eval.run:   sweep small 70/297
+2026-12-02 13:25:16,402 INFO eval.run:   sweep small 80/297
+2026-12-02 13:25:18,674 INFO eval.run:   sweep large 30/192
+2026-12-02 13:25:23,377 INFO eval.run:   sweep small 90/297
+2026-12-02 13:25:39,920 INFO eval.run:   sweep small 100/297
+2026-12-02 13:25:51,623 INFO eval.run:   sweep small 110/297
+2026-12-02 13:26:01,342 INFO eval.run:   sweep small 120/297
+2026-12-02 13:26:10,749 INFO eval.run:   sweep large 40/192
+2026-12-02 13:26:14,357 INFO eval.run:   sweep small 130/297
+2026-12-02 13:26:33,931 INFO eval.run:   sweep small 140/297
+2026-12-02 13:26:46,991 INFO eval.run:   sweep small 150/297
+2026-12-02 13:26:58,965 INFO eval.run:   sweep large 50/192
+2026-12-02 13:27:10,726 INFO eval.run:   sweep small 160/297
+2026-12-02 13:27:19,095 INFO eval.run:   sweep small 170/297
+2026-12-02 13:27:33,566 INFO eval.run:   sweep small 180/297
+2026-12-02 13:27:42,981 INFO eval.run:   sweep large 60/192
+2026-12-02 13:27:46,629 INFO eval.run:   sweep small 190/297
+2026-12-02 13:27:52,993 INFO eval.run:   sweep large 70/192
+2026-12-02 13:27:55,679 INFO eval.run:   sweep small 200/297
+2026-12-02 13:28:06,802 INFO eval.run:   sweep small 210/297
+2026-12-02 13:28:20,700 INFO eval.run:   sweep small 220/297
+2026-12-02 13:28:32,304 INFO eval.run:   sweep small 230/297
+2026-12-02 13:28:41,327 INFO eval.run:   sweep large 80/192
+2026-12-02 13:28:42,764 INFO eval.run:   sweep small 240/297
+2026-12-02 13:28:53,037 INFO eval.run:   sweep small 250/297
+2026-12-02 13:29:01,441 INFO eval.run:   sweep small 260/297
+2026-12-02 13:29:14,218 INFO eval.run:   sweep small 270/297
+2026-12-02 13:29:22,743 INFO neuroroute.llm.client: groq retry 1 in 2.3s: groq transport error: ReadError('')
+2026-12-02 13:29:24,023 INFO eval.run:   sweep small 280/297
+2026-12-02 13:29:26,079 INFO eval.run:   sweep large 90/192
+2026-12-02 13:29:35,689 INFO eval.run:   sweep small 290/297
+2026-12-02 13:29:50,431 INFO eval.run:   sweep small 297/297
+2026-12-02 13:29:50,436 INFO eval.run: sweep tier=small finished in 377s
+2026-12-02 13:29:51,896 INFO eval.run: sweep tier=medium: 196 rung runs to do
+2026-12-02 13:30:11,530 INFO eval.run:   sweep large 100/192
+2026-12-02 13:30:58,129 INFO eval.run:   sweep large 110/192
+2026-12-02 13:31:44,820 INFO eval.run:   sweep large 120/192
+2026-12-02 13:32:29,155 INFO eval.run:   sweep large 130/192
+2026-12-02 13:33:13,057 INFO eval.run:   sweep large 140/192
+2026-12-02 13:33:56,603 INFO eval.run:   sweep medium 10/196
+2026-12-02 13:33:57,653 INFO eval.run:   sweep large 150/192
+2026-12-02 13:34:42,134 INFO eval.run:   sweep large 160/192
+2026-12-02 13:34:48,344 INFO eval.run:   sweep large 170/192
+2026-12-02 13:35:30,345 INFO eval.run:   sweep large 180/192
+2026-12-02 13:36:12,481 INFO eval.run:   sweep large 190/192
+2026-12-02 13:36:13,389 INFO eval.run:   sweep large 192/192
+2026-12-02 13:36:13,390 INFO eval.run: sweep tier=large finished in 760s
+2026-12-02 13:38:08,320 INFO eval.run:   sweep medium 20/196
+2026-12-02 13:40:24,980 INFO eval.run:   sweep medium 30/196
+2026-12-02 13:42:28,070 INFO eval.run:   sweep medium 40/196
+2026-12-02 13:43:59,101 INFO eval.run:   sweep medium 50/196
+2026-12-02 13:45:40,013 INFO eval.run:   sweep medium 60/196
+2026-12-02 13:48:35,310 INFO eval.run:   sweep medium 70/196
+2026-12-02 13:49:40,706 INFO eval.run:   sweep medium 80/196
+2026-12-02 13:51:36,885 INFO eval.run:   sweep medium 90/196
+2026-12-02 13:53:35,324 INFO eval.run:   sweep medium 100/196
+2026-12-02 13:56:12,291 INFO eval.run:   sweep medium 110/196
+2026-12-02 13:58:43,002 INFO eval.run:   sweep medium 120/196
+2026-12-02 14:00:49,847 INFO eval.run:   sweep medium 130/196
+2026-12-02 14:02:51,580 INFO eval.run:   sweep medium 140/196
+2026-12-02 14:05:46,427 INFO eval.run:   sweep medium 150/196
+2026-12-02 14:07:31,056 INFO eval.run:   sweep medium 160/196
+2026-12-02 14:09:28,372 INFO eval.run:   sweep medium 170/196
+2026-12-02 14:11:51,407 INFO eval.run:   sweep medium 180/196
+2026-12-02 14:13:01,772 INFO eval.run:   sweep medium 190/196
+2026-12-02 14:14:24,063 INFO eval.run:   sweep medium 196/196
+2026-12-02 14:14:24,065 INFO eval.run: sweep tier=medium finished in 2672s
+
+sweep (all)
+  easy      rung0 small:closed             n= 94 acc=0.128 cost=$0.000025 p50=    380ms
+  easy      rung0 small:pot                n=  1 acc=0.000 cost=$0.000059 p50=   1829ms
+  easy      rung0 small:rag+bm25           n=  5 acc=0.000 cost=$0.000000 p50=    548ms
+  easy      rung1 medium:pot               n=  1 acc=0.000 cost=$0.000000 p50=   1432ms
+  easy      rung1 medium:rag+bm25          n=  5 acc=0.000 cost=$0.000000 p50=   1231ms
+  easy      rung2 large:cot                n=  1 acc=0.000 cost=$0.000106 p50=    574ms
+  easy      rung2 large:rag+bm25           n=  5 acc=0.200 cost=$0.000292 p50=    570ms
+  math      rung0 small:pot                n= 99 acc=0.556 cost=$0.000017 p50=   2508ms
+  math      rung0 small:rag+bm25           n=  1 acc=0.000 cost=$0.000000 p50=    490ms
+  math      rung1 medium:pot               n= 99 acc=0.687 cost=$0.000017 p50=  21701ms
+  math      rung1 medium:rag+bm25          n=  1 acc=1.000 cost=$0.000000 p50=   3801ms
+  math      rung2 large:cot                n= 99 acc=0.970 cost=$0.000179 p50=    734ms
+  math      rung2 large:rag+bm25           n=  1 acc=1.000 cost=$0.000256 p50=    560ms
+  multihop  rung0 small:closed             n=  9 acc=0.111 cost=$0.000039 p50=    393ms
+  multihop  rung0 small:pot                n=  1 acc=0.000 cost=$0.000057 p50=   5593ms
+  multihop  rung0 small:rag+bm25           n= 90 acc=0.367 cost=$0.000004 p50=    538ms
+  multihop  rung1 medium:pot               n=  1 acc=0.000 cost=$0.000000 p50=  22471ms
+  multihop  rung1 medium:rag+bm25          n= 90 acc=0.500 cost=$0.000003 p50=   1303ms
+  multihop  rung2 large:cot                n=  1 acc=0.000 cost=$0.000530 p50=   1848ms
+  multihop  rung2 large:rag+bm25           n= 90 acc=0.589 cost=$0.000255 p50=    515ms
+
+live calls 1756, cache hits 2

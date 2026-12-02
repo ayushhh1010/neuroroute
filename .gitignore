@@ -20,10 +20,12 @@ build/
 data/*
 !data/split_ids.json
 !data/questions.jsonl
+!data/corpus.sha256
 
 # Frontend
 web/node_modules/
 web/dist/
+*.tsbuildinfo
 
 # OS / editors
 .DS_Store

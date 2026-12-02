@@ -51,6 +51,7 @@ from neuroroute.planner import (  # noqa: E402
     Policy,
     RulesPolicy,
     TierPolicy,
+    TunedPolicy,
 )
 from neuroroute.retrieve.bm25 import get_index  # noqa: E402
 from neuroroute.retrieve.wiki import WikiRetriever  # noqa: E402
@@ -90,6 +91,8 @@ def make_policy(name: str, settings: Settings) -> Policy:
         return RulesPolicy(settings)
     if name == "cascade":
         return FixedRungPolicy(0, "cascade")
+    if name.startswith("tuned"):
+        return TunedPolicy(name)
     if name.startswith("always-"):
         return TierPolicy(name.removeprefix("always-"))
     raise SystemExit(f"unknown policy {name!r}")

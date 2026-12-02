@@ -15,20 +15,24 @@ profiles:
     large:    { provider: groq,   model: "openai/gpt-oss-120b", params: { reasoning_effort: low } }
     verifier: { provider: groq,   model: "openai/gpt-oss-20b",  params: { reasoning_effort: low },
                 fallback: gemini_lite }
-    vision:   { provider: gemini, model: "gemini-2.5-flash-lite" }
+    vision:   { provider: gemini, model: "gemini-3.5-flash-lite",
+                params: { generationConfig: { thinkingConfig: { thinkingLevel: minimal } } } }
     audio:    { provider: groq_audio, model: "whisper-large-v3-turbo" }
   hosted:
-    small:    { provider: gemini, model: "gemini-2.5-flash-lite" }
+    small:    { provider: gemini, model: "gemini-3.5-flash-lite",
+                params: { generationConfig: { thinkingConfig: { thinkingLevel: minimal } } } }
     medium:   { provider: groq,   model: "openai/gpt-oss-20b",  params: { reasoning_effort: low } }
     large:    { provider: groq,   model: "openai/gpt-oss-120b", params: { reasoning_effort: low } }
     verifier: { provider: groq,   model: "openai/gpt-oss-20b",  params: { reasoning_effort: low },
                 fallback: gemini_lite }
-    vision:   { provider: gemini, model: "gemini-2.5-flash-lite" }
+    vision:   { provider: gemini, model: "gemini-3.5-flash-lite",
+                params: { generationConfig: { thinkingConfig: { thinkingLevel: minimal } } } }
     audio:    { provider: groq_audio, model: "whisper-large-v3-turbo" }
 
 # Named fallbacks a tier can switch to after repeated rate-limit or server errors.
 fallbacks:
-  gemini_lite: { provider: gemini, model: "gemini-2.5-flash-lite" }
+  gemini_lite: { provider: gemini, model: "gemini-3.5-flash-lite",
+                 params: { generationConfig: { thinkingConfig: { thinkingLevel: minimal } } } }
 
 providers:
   ollama:
@@ -62,7 +66,7 @@ pricing:
     "qwen3:4b-instruct-2507-q4_K_M":  { in: 0.0,  out: 0.0 }
     "openai/gpt-oss-120b":            { in: 0.33, out: 0.71 }
     "openai/gpt-oss-20b":             { in: 0.17, out: 0.36 }
-    "gemini-2.5-flash-lite":          { in: 0.10, out: 0.40 }
+    "gemini-3.5-flash-lite":          { in: 0.30, out: 2.50 }
     "whisper-large-v3-turbo":         { per_hour: 0.04 }
   proxy:
     "qwen3:1.7b":                     { in: 0.05, out: 0.10 }

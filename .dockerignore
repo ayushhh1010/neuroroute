@@ -1,0 +1,16 @@
+.git
+.venv
+.cache
+.claude
+.pytest_cache
+.ruff_cache
+**/__pycache__
+results
+web/node_modules
+web/dist
+*.tsbuildinfo
+data/corpus.jsonl
+data/corpus.bm25.joblib
+data/estimator_train.jsonl
+.env
+.env.*

@@ -223,3 +223,31 @@ def test_parse_reset() -> None:
     assert parse_reset("7.66s") == 7.66
     assert abs(parse_reset("2m59.56s") - 179.56) < 1e-9
     assert parse_reset(None) == 0.0
+
+
+async def test_tuned_policy_verifies_always_and_jumps_to_top(
+    make_engine, settings, tmp_path
+) -> None:
+    import json as _json
+
+    from neuroroute.planner import TunedPolicy
+
+    cfg = {"start": 0, "verify": "always", "theta": 0.9, "escalate": "top"}
+    path = tmp_path / "tuned.json"
+    path.write_text(
+        _json.dumps({"points": {"tuned": {"tasks": {"fact": cfg, "multihop": cfg, "math": cfg}}}})
+    )
+
+    def script(req):
+        tier = tier_of(req, settings)
+        if tier == "verifier":
+            return "P(correct) = 0.1"  # unanimous samples, but the verifier says no
+        return "Step ... Final answer: 18" if tier == "large" else "Sydney"
+
+    engine, _ = make_engine(script, policy=TunedPolicy("tuned", path))
+    res = await engine.run(Query(id="t", text="What is the capital of Australia?"))
+    # verify="always" calls the verifier even on unanimous samples; escalate="top" skips the
+    # small+wiki and medium+wiki rungs and goes straight to large + Wikipedia.
+    assert res.route == "small:closed>self_consistency>verifier>wiki>large:rag"
+    assert res.large_calls == 1
+    assert res.plan is not None and res.plan.confidence_floor == 0.9

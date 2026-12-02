@@ -6,6 +6,7 @@ sparse column operations (milliseconds), not a Python loop per document.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import threading
@@ -106,10 +107,70 @@ _INDEX: BM25Index | None = None
 _LOCK = threading.Lock()
 
 
+def _sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def index_cache_path(corpus: Path) -> Path:
+    return corpus.with_name(corpus.stem + ".bm25.joblib")
+
+
+def save_index(index: BM25Index, corpus: Path) -> Path:
+    """Write a prebuilt index next to the corpus, keyed by the corpus hash.
+
+    A small host (e.g. 0.1 CPU) then loads the index in seconds instead of rebuilding it, and
+    skips the build's memory peak.
+    """
+    import joblib  # scikit-learn dependency
+
+    out = index_cache_path(corpus)
+    payload = {
+        "corpus_sha256": _sha256(corpus),
+        "titles": index.titles,
+        "texts": index.texts,
+        "vocab": index.vocab,
+        "idf": index.idf,
+        "weights": index.weights,
+    }
+    joblib.dump(payload, out)
+    return out
+
+
+def load_index(corpus: Path) -> BM25Index | None:
+    """The prebuilt index for this exact corpus, or None if absent or built from another file."""
+    cached = index_cache_path(corpus)
+    if not cached.exists():
+        return None
+    import joblib  # the file is produced by save_index in our own build, never downloaded
+
+    payload = joblib.load(cached)
+    if payload.get("corpus_sha256") != _sha256(corpus):
+        return None
+    index = BM25Index.__new__(BM25Index)
+    index.titles = payload["titles"]
+    index.texts = payload["texts"]
+    index.vocab = payload["vocab"]
+    index.idf = payload["idf"]
+    index.weights = payload["weights"]
+    return index
+
+
 def get_index(path: Path) -> BM25Index:
-    """Process-wide singleton; the build takes a few seconds, so it happens once."""
+    """Process-wide singleton: a matching prebuilt index if present, else a fresh build."""
     global _INDEX
     with _LOCK:
         if _INDEX is None:
-            _INDEX = BM25Index.from_jsonl(path)
+            _INDEX = load_index(path) or BM25Index.from_jsonl(path)
         return _INDEX
+
+
+if __name__ == "__main__":
+    # python -m neuroroute.retrieve.bm25 data/corpus.jsonl  -> data/corpus.bm25.joblib
+    import sys
+
+    corpus = Path(sys.argv[1])
+    print(save_index(BM25Index.from_jsonl(corpus), corpus))

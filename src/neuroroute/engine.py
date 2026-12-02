@@ -29,7 +29,7 @@ from neuroroute.retrieve.bm25 import BM25Index, get_index
 from neuroroute.retrieve.wiki import WikiRetriever
 from neuroroute.tools.calc import CalcError, as_arithmetic, calc
 from neuroroute.tools.py_sandbox import run_python
-from neuroroute.verify import combine, decide, verifier_score
+from neuroroute.verify import VerifyDecision, combine, decide, verifier_score
 
 Event = dict[str, Any]
 SC_TIERS = {"small", "medium"}  # tiers whose extra samples are free (local) or cheap
@@ -151,15 +151,16 @@ class Engine:
             if max_rungs is not None and rungs_run >= max_rungs:
                 stop_reason = "fixed_rung"
                 break
-            nxt = ladder[idx + 1]
+            next_rung = getattr(self.policy, "next_rung", None)
+            nxt_idx = next_rung(scores.task, idx) if next_rung else idx + 1
             yield {
                 "type": "escalate",
                 "from": rung.label,
-                "to": nxt.label,
+                "to": ladder[nxt_idx].label,
                 "confidence": st.confidence,
                 "floor": plan.confidence_floor,
             }
-            idx += 1
+            idx = nxt_idx
         async for ev in self._finish(st, scores, plan, stop_reason):
             yield ev
 
@@ -435,7 +436,14 @@ class Engine:
         )
         yield self._end(sc_res)
 
-        d = decide(sc, scores.risk, self.settings)
+        verify_mode = getattr(self.policy, "verify_mode", None)
+        mode = verify_mode(scores.task) if verify_mode else "split"
+        if mode == "always":
+            d = VerifyDecision(True, "policy verifies every answer of this task")
+        elif mode == "never":
+            d = VerifyDecision(False, "policy never verifies this task")
+        else:
+            d = decide(sc, scores.risk, self.settings)
         v: float | None = None
         if d.call_verifier:
             v_step = Step(kind="verify", target="verifier", reason=d.reason)

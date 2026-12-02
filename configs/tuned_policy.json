@@ -1,0 +1,53 @@
+{
+ "fitted_on": "dev (100 questions); test untouched",
+ "eligibility": "mean warm latency <= 10 s per question per task; engine step and time budgets simulated exactly",
+ "history": "a first dev run used cost-only tie-breaks and chose a medium-model math start at ~22.6 s/question; the latency eligibility rule was added after that run",
+ "points": {
+  "tuned": {
+   "selection": "per task: best dev accuracy within 1 question, then cheapest, then fastest",
+   "tasks": {
+    "fact": {
+     "start": 3,
+     "verify": "never",
+     "theta": 1.01,
+     "escalate": "next"
+    },
+    "multihop": {
+     "start": 2,
+     "verify": "never",
+     "theta": 1.01,
+     "escalate": "next"
+    },
+    "math": {
+     "start": 0,
+     "verify": "always",
+     "theta": 0.5,
+     "escalate": "top"
+    }
+   }
+  },
+  "tuned-budget": {
+   "selection": "cheapest combination within 5 accuracy points of tuned on dev",
+   "tasks": {
+    "fact": {
+     "start": 3,
+     "verify": "never",
+     "theta": 1.01,
+     "escalate": "next"
+    },
+    "multihop": {
+     "start": 1,
+     "verify": "never",
+     "theta": 0.5,
+     "escalate": "next"
+    },
+    "math": {
+     "start": 0,
+     "verify": "always",
+     "theta": 0.5,
+     "escalate": "top"
+    }
+   }
+  }
+ }
+}

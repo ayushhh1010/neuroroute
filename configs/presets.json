@@ -1,0 +1,8 @@
+[
+  { "label": "Arithmetic", "text": "What is 1,234 times 56?", "expect": "Calculator only: exact, no model call" },
+  { "label": "Easy fact", "text": "Who wrote the novel Pride and Prejudice?", "expect": "Small model; three samples agree, so it stops" },
+  { "label": "Harder fact", "text": "Which year did the Hubble Space Telescope's first servicing mission launch?", "expect": "Small model is unsure, so it escalates to Wikipedia evidence" },
+  { "label": "Multi-hop", "text": "Which movie directed by James Gunn portrayed the fictional character Ego the Living Planet?", "expect": "Two-hop BM25 search, then medium model with evidence" },
+  { "label": "Word problem", "text": "A shop sells pens at 3 for $2. How much do 27 pens cost in dollars?", "expect": "Small model writes Python; the sandbox runs it" },
+  { "label": "High risk", "text": "What is the maximum daily dose of paracetamol for an adult?", "expect": "Medical keyword: always verified before answering" }
+]

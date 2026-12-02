@@ -1,0 +1,108 @@
+# Disclosure
+
+This file states how NeuroRoute was built and evaluated, including the parts that could weaken
+the results, so a reader can judge them.
+
+## AI tools used to build it
+
+- **Claude Code** (Anthropic's coding agent) wrote the code, tests, eval scripts, web UI,
+  Dockerfile and documentation in this repository, working from the project's PRD and engineering
+  plan. It proposed the design choices not listed below.
+- **Ayush Kumar** set these requirements and made these choices:
+  - build the PRD to production level, using free tiers only, with no assumptions made without
+    asking;
+  - scope: code, tests and a hosted demo;
+  - UI: FastAPI and React;
+  - large tier: `gpt-oss-120b`. Ayush first named a Qwen 27B verifier. On the verifier question,
+    Ayush's answer was "I need everything free", and the verifier became `gpt-oss-20b` on Groq's
+    free tier.
+  - approved downloading the models and datasets;
+  - approved naming the repository URL in the Wikipedia User-Agent;
+  - asked for the routing policy to be tuned.
+
+  Ayush delegated the remaining design decisions to the agent, including the hosting plan
+  (static Hugging Face Space plus Render). Ayush created the GitHub repository, the Hugging Face
+  Space, all accounts and API keys, and ran every `git commit` and `git push`. The agent never
+  commits or pushes.
+- The AI agent ran the evaluation commands on Ayush's machine. All numbers in this repository come
+  from those logged runs: `results/runs/*.jsonl` and `results/runs/meta.jsonl`, which records the
+  command line, config hash and live-call count of every run. None were typed in by hand.
+
+## AI models the system itself calls
+
+NeuroRoute is a router over language models. At run time it calls:
+
+| Role | Local profile (used for all reported results) | Hosted profile (public demo) |
+|---|---|---|
+| small | `qwen3:1.7b` via Ollama | `gemini-3.5-flash-lite` (Gemini API) |
+| medium | `qwen3:4b-instruct-2507-q4_K_M` via Ollama | `openai/gpt-oss-20b` (Groq) |
+| large | `openai/gpt-oss-120b` (Groq) | same |
+| verifier | `openai/gpt-oss-20b` (Groq) | same |
+| vision | `gemini-3.5-flash-lite` | same |
+| audio | `whisper-large-v3-turbo` (Groq) | same |
+
+The Gemini tier was first set to `gemini-2.5-flash-lite`. On 2026-12-02 Google's API answered that
+model is "no longer available to new users", so it was replaced by `gemini-3.5-flash-lite`. No
+evaluated run called Gemini: the eval is text-only and runs with fallbacks off. The run logs in
+`results/runs/meta.jsonl` still list the old model name in their tier map.
+
+All calls use free tiers or local hardware. The cost figures are estimates at the providers'
+list prices (`configs/default.yaml`, checked 2026-12-02), with local models at $0. Nobody was
+billed.
+
+**The hosted demo is not the evaluated system.** Its small and medium tiers are different models,
+because the free host has no GPU. Its answers and costs will differ from the results tables.
+
+## Evaluation integrity
+
+What was held out and how:
+
+- **Frozen split.** `eval/build_sets.py` drew 300 questions with a fixed seed: 100 NQ-Open, 100
+  HotpotQA and 100 GSM8K. It split them into 100 dev and 200 test questions and wrote the ids to
+  `data/split_ids.json`, which is committed. The script refuses to overwrite that file.
+- **Fitting.** Every tuned setting was chosen on the **dev** split only:
+  - each task's starting rung;
+  - when to call the verifier;
+  - the stop threshold;
+  - the escalation rule.
+
+  `eval/tune.py` filters to dev rows before it searches.
+- **One test run.** The tuned and budget policies were each run once on the 200 test questions.
+  Those are the numbers reported. Nothing was changed after seeing them.
+
+Ways test information was visible before or during tuning:
+
+1. **Shared sweep.** The rung sweep called every model rung on all 300 questions, dev and test, so
+   that every policy could be replayed offline from one cache. That cache holds test answers. The
+   tuner does not read them, but they exist.
+2. **Combined replays.** Before tuning, the baselines and the untuned rule policy were replayed on
+   all 300 questions together. Their combined accuracy was seen, for example 49.3% for the untuned
+   rules against 65.0% for always-large. The failure analysis that motivated tuning was done on
+   these combined replays. It found that the small model's three samples could agree unanimously
+   on a wrong answer, so the policy stopped early and skipped the verifier.
+3. **Oracle accuracy.** The best possible accuracy for any policy on these rungs (a question counts
+   as correct if any rung answers it correctly) was computed for both splits: 68% on dev and 67% on
+   test.
+4. **Latency rule.** The first tuning run broke ties by cost alone. On dev it picked a medium-model
+   start for math, which takes about 22.6 s per question on the 4 GB laptop GPU. A rule was then
+   added: a setting is eligible only if its mean warm latency is at most 10 s per question for that
+   task. That rule was a design change made after a dev run, not after a test run. The history is
+   recorded in `configs/tuned_policy.json`.
+
+Prompts, retrieval settings and model choices were not changed after the sweep, since any change
+would invalidate the cache keys.
+
+## Data
+
+| Dataset | Use | License (from its Hugging Face dataset card) |
+|---|---|---|
+| NQ-Open (`google-research-datasets/nq_open`) | 100 easy fact questions | CC BY-SA 3.0 |
+| HotpotQA distractor (`hotpotqa/hotpot_qa`) | 100 multi-hop questions; BM25 corpus from all validation paragraphs | CC BY-SA 4.0 |
+| GSM8K (`openai/gsm8k`) | 100 math word problems | MIT |
+
+The estimator's training rows come only from rows that are not eval questions:
+- GSM8K train;
+- NQ-Open and HotpotQA validation rows outside the 300.
+
+Fact questions retrieve live Wikipedia passages through the public MediaWiki API. The User-Agent
+names this repository, the client is limited to one request at a time, and responses are cached.

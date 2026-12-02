@@ -95,6 +95,23 @@ def test_per_client_rate_limit(client_for) -> None:
         assert codes == [200, 200, 429]
 
 
+def test_rate_limit_keys_on_edge_ip_header(client_for, monkeypatch) -> None:
+    monkeypatch.setenv("NEUROROUTE_CLIENT_IP_HEADER", "CF-Connecting-IP")
+    monkeypatch.setenv("NEUROROUTE_TRUST_PROXY", "1")
+    with client_for(rate_per_minute=1) as c:
+
+        def ask(edge_ip: str, spoof: str) -> int:
+            headers = {"cf-connecting-ip": edge_ip, "x-forwarded-for": spoof}
+            return c.post(
+                "/api/ask", data={"text": "What is 1 plus 1?"}, headers=headers
+            ).status_code
+
+        # A fresh fake X-Forwarded-For per request does not reset the limit...
+        assert [ask("203.0.113.7", "10.0.0.1"), ask("203.0.113.7", "10.0.0.2")] == [200, 429]
+        # ...while a different client (as the edge reports it) has its own allowance.
+        assert ask("198.51.100.9", "10.0.0.1") == 200
+
+
 def test_global_daily_quota(client_for) -> None:
     with client_for(daily_queries=1) as c:
         assert c.post("/api/ask", data={"text": "What is 1 plus 1?"}).status_code == 200

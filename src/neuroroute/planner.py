@@ -10,15 +10,18 @@ the executor enforces. A rung fixes the model tier, the prompting mode, and any 
 Special routes skip the ladder entirely: pure arithmetic goes to the calculator with no model,
 images go to the vision model, audio is transcribed and then planned as text.
 
-The rule policy picks the start rung from the estimator's scores. The learned policy
-(``policies.learned``) predicts it from dev-set outcomes instead. Both share this ladder, so the
-comparison isolates the routing decision.
+The rule policy picks the start rung from the estimator's scores. The tuned policy
+(``TunedPolicy``, settings fitted on the dev split by eval/tune.py) fixes, per predicted task, the
+start rung, when to verify, the stop threshold and how to escalate. Both share these ladders, so
+the comparison isolates the routing decision.
 """
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
-from typing import Literal, Protocol
+from pathlib import Path
+from typing import Any, Literal, Protocol
 
 from neuroroute.config import Settings
 from neuroroute.core.types import Plan, Query, Scores, Step
@@ -81,11 +84,12 @@ class Policy(Protocol):
 
 def make_plan(policy: Policy, q: Query, s: Scores, settings: Settings) -> Plan:
     b, r = settings.budget, settings.router
+    floor_for = getattr(policy, "floor_for", None)
     common = {
         "max_cost_usd": b.max_cost_usd,
         "max_steps": b.max_steps,
         "max_latency_s": b.max_latency_s,
-        "confidence_floor": r.confidence_floor,
+        "confidence_floor": floor_for(s.task) if floor_for else r.confidence_floor,
         "policy": policy.name,
     }
     if q.modality == "image":
@@ -176,3 +180,36 @@ class TierPolicy:
 
     def start_rung(self, q: Query, s: Scores) -> int:
         return tier_rung(s.task, self.tier)
+
+
+class TunedPolicy:
+    """Per-task settings fitted on the dev split by ``eval/tune.py`` (configs/tuned_policy.json).
+
+    For each predicted task: the start rung, when to call the verifier ("never", "split" = the
+    default rule, "always"), the confidence needed to stop (theta; above 1 = never stop early)
+    and where to escalate ("next" rung or straight to the "top")."""
+
+    def __init__(self, point: str = "tuned", path: Path | None = None) -> None:
+        from neuroroute.config import ROOT
+
+        data = json.loads((path or ROOT / "configs" / "tuned_policy.json").read_text("utf-8"))
+        if point not in data["points"]:
+            raise ValueError(f"unknown tuned operating point {point!r}")
+        self.name = point
+        self.tasks: dict[str, dict[str, Any]] = data["points"][point]["tasks"]
+
+    def _cfg(self, task: str) -> dict[str, Any]:
+        return self.tasks[task]
+
+    def start_rung(self, q: Query, s: Scores) -> int:
+        return min(int(self._cfg(s.task)["start"]), len(LADDERS[s.task]) - 1)
+
+    def floor_for(self, task: str) -> float:
+        return float(self._cfg(task)["theta"])
+
+    def verify_mode(self, task: str) -> str:
+        return str(self._cfg(task)["verify"])
+
+    def next_rung(self, task: str, idx: int) -> int:
+        top = len(LADDERS[task]) - 1
+        return top if self._cfg(task)["escalate"] == "top" else min(idx + 1, top)

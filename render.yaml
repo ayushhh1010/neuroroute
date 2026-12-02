@@ -1,0 +1,21 @@
+# Render Blueprint for the live-query demo (free plan: 0.1 CPU, 512 MB, sleeps after 15 min idle).
+# Render prompts for the two API keys when the Blueprint is first created; they are never in git.
+services:
+  - type: web
+    name: neuroroute
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: NEUROROUTE_PROFILE
+        value: hosted
+      - key: NEUROROUTE_POLICY
+        value: tuned
+      # Render's edge sets this to the visitor's IP; X-Forwarded-For there keeps whatever the
+      # caller sent and appends to it, so it is not used for rate limiting.
+      - key: NEUROROUTE_CLIENT_IP_HEADER
+        value: cf-connecting-ip
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

@@ -11,6 +11,7 @@ Outputs (all under data/):
                        rows). Labels = task type of the source dataset.
 
 Run:  uv run --group eval python eval/build_sets.py
+      uv run --group eval python eval/build_sets.py --corpus-only   (corpus only, hash-checked)
 Refuses to overwrite an existing split_ids.json unless --force is given, so the test split stays
 frozen.
 """
@@ -18,6 +19,7 @@ frozen.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import random
 import re
@@ -44,6 +46,38 @@ def _hotpot_paragraphs(ctx: dict) -> list[tuple[str, str]]:
         (title, "".join(sents).strip())
         for title, sents in zip(ctx["title"], ctx["sentences"], strict=True)
     ]
+
+
+def write_corpus(hp) -> None:
+    """Pooled BM25 corpus over all HotpotQA validation paragraphs, deduplicated by title."""
+    seen: dict[str, str] = {}
+    for row in hp:
+        for title, text in _hotpot_paragraphs(row["context"]):
+            if title not in seen and text:
+                seen[title] = text
+    with (DATA / "corpus.jsonl").open("w", encoding="utf-8") as fh:
+        for title, text in seen.items():
+            fh.write(json.dumps({"title": title, "text": text}, ensure_ascii=False) + "\n")
+    print(f"corpus.jsonl: {len(seen)} paragraphs")
+
+
+def build_corpus_only() -> None:
+    """Rebuild only corpus.jsonl (e.g. inside the Docker image) and check it is byte-identical
+    to the corpus the evaluation used, whose hash is committed in data/corpus.sha256."""
+    from datasets import load_dataset  # eval-only dependency
+
+    DATA.mkdir(exist_ok=True)
+    write_corpus(load_dataset("hotpotqa/hotpot_qa", "distractor", split="validation"))
+    expected_path = DATA / "corpus.sha256"
+    if expected_path.exists():
+        expected = expected_path.read_text(encoding="utf-8").split()[0]
+        # Hash with LF line endings: Windows writes CRLF, Linux LF; json.dumps escapes any \r
+        # inside the text, so raw CR bytes can only come from line endings.
+        raw = (DATA / "corpus.jsonl").read_bytes().replace(b"\r\n", b"\n")
+        actual = hashlib.sha256(raw).hexdigest()
+        if actual != expected:
+            sys.exit(f"corpus.jsonl sha256 {actual} != evaluated corpus {expected}")
+        print("corpus.jsonl matches the evaluated corpus (sha256)")
 
 
 def build(force: bool = False) -> None:
@@ -124,16 +158,7 @@ def build(force: bool = False) -> None:
     )
     print(f"questions.jsonl: {len(questions)}  dev={len(dev)} test={len(test)}")
 
-    # Pooled BM25 corpus over all HotpotQA validation paragraphs.
-    seen: dict[str, str] = {}
-    for row in hp:
-        for title, text in _hotpot_paragraphs(row["context"]):
-            if title not in seen and text:
-                seen[title] = text
-    with (DATA / "corpus.jsonl").open("w", encoding="utf-8") as fh:
-        for title, text in seen.items():
-            fh.write(json.dumps({"title": title, "text": text}, ensure_ascii=False) + "\n")
-    print(f"corpus.jsonl: {len(seen)} paragraphs")
+    write_corpus(hp)
 
     # Estimator training data, disjoint from every eval question.
     used_nq, used_hp = set(nq_idx), set(hp_idx)
@@ -156,4 +181,11 @@ def build(force: bool = False) -> None:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--force", action="store_true", help="overwrite a frozen split")
-    build(ap.parse_args().force)
+    ap.add_argument(
+        "--corpus-only", action="store_true", help="rebuild only corpus.jsonl and verify its hash"
+    )
+    args = ap.parse_args()
+    if args.corpus_only:
+        build_corpus_only()
+    else:
+        build(args.force)

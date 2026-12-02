@@ -13,8 +13,12 @@ a concurrency cap, and input size limits (all in ``configs/default.yaml`` under 
 
 Environment:
   NEUROROUTE_PROFILE       "hosted" on a GPU-less host (API-only tiers)
+  NEUROROUTE_POLICY        "tuned" (default), "tuned-budget" or "rules"
   NEUROROUTE_CORS_ORIGINS  comma-separated allowed origins (default "*": no cookies are used)
   NEUROROUTE_TRUST_PROXY   "1" behind a reverse proxy: rate-limit by the first X-Forwarded-For
+                           (only safe where the proxy overwrites that header)
+  NEUROROUTE_CLIENT_IP_HEADER  header set by the platform edge that holds the client IP, e.g.
+                           "cf-connecting-ip" on Render; takes precedence over the two above
 """
 
 from __future__ import annotations
@@ -41,7 +45,7 @@ from neuroroute.core.types import Query
 from neuroroute.engine import Engine
 from neuroroute.estimator import Estimator
 from neuroroute.llm.client import LLMClient
-from neuroroute.planner import RulesPolicy
+from neuroroute.planner import Policy, RulesPolicy, TunedPolicy
 from neuroroute.server.guard import DailyQuota, RateLimiter
 
 log = logging.getLogger(__name__)
@@ -50,12 +54,18 @@ IMAGE_TYPES = {"image/png", "image/jpeg", "image/webp", "image/gif"}
 AUDIO_SUFFIXES = {".wav", ".mp3", ".m4a", ".ogg", ".webm", ".flac", ".mp4", ".mpeg", ".mpga"}
 
 
+def server_policy(settings: Settings) -> Policy:
+    """NEUROROUTE_POLICY: "tuned" (default), "tuned-budget" or "rules"."""
+    name = os.environ.get("NEUROROUTE_POLICY", "tuned")
+    return RulesPolicy(settings) if name == "rules" else TunedPolicy(name)
+
+
 def default_engine(settings: Settings) -> Engine:
     return Engine(
         settings,
         LLMClient(settings, allow_fallback=True),
         Estimator.from_dir(settings.path("models_dir")),
-        RulesPolicy(settings),
+        server_policy(settings),
     )
 
 
@@ -76,6 +86,7 @@ def create_app(
     quota = DailyQuota(srv.daily_queries)
     slots = asyncio.Semaphore(srv.max_concurrency)
     trust_proxy = os.environ.get("NEUROROUTE_TRUST_PROXY") == "1"
+    ip_header = os.environ.get("NEUROROUTE_CLIENT_IP_HEADER", "").strip().lower()
     state: dict[str, Engine] = {}
 
     @asynccontextmanager
@@ -100,6 +111,12 @@ def create_app(
     )
 
     def client_key(request: Request) -> str:
+        if ip_header:
+            # A header the platform's edge sets itself (e.g. cf-connecting-ip on Render), so a
+            # caller cannot choose it. Preferred over X-Forwarded-For, which some edges append to.
+            value = request.headers.get(ip_header, "").strip()
+            if value:
+                return value
         if trust_proxy:
             fwd = request.headers.get("x-forwarded-for", "")
             if fwd:

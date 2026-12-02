@@ -230,8 +230,9 @@ class GeminiProvider:
             "temperature": req.temperature,
             "maxOutputTokens": req.max_tokens,
             "seed": req.seed + req.sample,
-            "thinkingConfig": {"thinkingBudget": 0},
         }
+        # Thinking controls differ by model generation (2.x: thinkingBudget, 3.x: thinkingLevel),
+        # so they come from the tier's params in configs/default.yaml, not from code.
         gen.update(req.params.get("generationConfig", {}))
         body: dict[str, Any] = {"contents": contents, "generationConfig": gen}
         if system:

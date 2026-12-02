@@ -14,16 +14,17 @@ from neuroroute.core.types import Query
 from neuroroute.engine import Engine
 from neuroroute.estimator import Estimator
 from neuroroute.llm.client import LLMClient
-from neuroroute.planner import RulesPolicy
+from neuroroute.planner import Policy, RulesPolicy, TunedPolicy
 
 
-def build_engine(profile: str | None = None) -> Engine:
+def build_engine(profile: str | None = None, policy: str = "tuned") -> Engine:
     settings = load_settings(profile=profile)
+    chosen: Policy = RulesPolicy(settings) if policy == "rules" else TunedPolicy(policy)
     return Engine(
         settings,
         LLMClient(settings),
         Estimator.from_dir(settings.path("models_dir")),
-        RulesPolicy(settings),
+        chosen,
     )
 
 
@@ -39,7 +40,7 @@ def _query(args: argparse.Namespace) -> Query:
 
 
 async def _ask(args: argparse.Namespace, q: Query) -> None:
-    engine = build_engine(args.profile)
+    engine = build_engine(args.profile, args.policy)
     try:
         async for ev in engine.stream(q):
             t = ev["type"]
@@ -83,6 +84,12 @@ def main() -> None:
     ask.add_argument("--image")
     ask.add_argument("--audio")
     ask.add_argument("--profile", choices=["local", "hosted"])
+    ask.add_argument(
+        "--policy",
+        choices=["tuned", "tuned-budget", "rules"],
+        default="tuned",
+        help="routing policy (tuned settings come from configs/tuned_policy.json)",
+    )
     ask.add_argument("--json", action="store_true", help="print raw events")
     args = ap.parse_args()
     if args.cmd == "ask":

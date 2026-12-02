@@ -1,0 +1,446 @@
+{
+ "pareto": [
+  {
+   "accuracy": 0.35,
+   "cost_per_query": 3.8225e-06,
+   "ms_per_query": 3228.928620000023,
+   "large_per_query": 0.02,
+   "configs": {
+    "fact": {
+     "start": 0,
+     "verify": "never",
+     "theta": 0.5,
+     "escalate": "next"
+    },
+    "multihop": {
+     "start": 0,
+     "verify": "never",
+     "theta": 0.5,
+     "escalate": "next"
+    },
+    "math": {
+     "start": 0,
+     "verify": "never",
+     "theta": 0.5,
+     "escalate": "next"
+    }
+   }
+  },
+  {
+   "accuracy": 0.42,
+   "cost_per_query": 3.8225e-06,
+   "ms_per_query": 5036.181948000202,
+   "large_per_query": 0.02,
+   "configs": {
+    "fact": {
+     "start": 0,
+     "verify": "never",
+     "theta": 1.01,
+     "escalate": "next"
+    },
+    "multihop": {
+     "start": 0,
+     "verify": "never",
+     "theta": 0.5,
+     "escalate": "next"
+    },
+    "math": {
+     "start": 0,
+     "verify": "never",
+     "theta": 0.5,
+     "escalate": "next"
+    }
+   }
+  },
+  {
+   "accuracy": 0.47,
+   "cost_per_query": 9.869600000000001e-06,
+   "ms_per_query": 5415.306784000206,
+   "large_per_query": 0.04,
+   "configs": {
+    "fact": {
+     "start": 0,
+     "verify": "never",
+     "theta": 1.01,
+     "escalate": "next"
+    },
+    "multihop": {
+     "start": 1,
+     "verify": "never",
+     "theta": 0.5,
+     "escalate": "next"
+    },
+    "math": {
+     "start": 0,
+     "verify": "never",
+     "theta": 0.5,
+     "escalate": "next"
+    }
+   }
+  },
+  {
+   "accuracy": 0.5,
+   "cost_per_query": 2.9256200000000003e-05,
+   "ms_per_query": 5172.5808320000915,
+   "large_per_query": 0.11,
+   "configs": {
+    "fact": {
+     "start": 2,
+     "verify": "never",
+     "theta": 0.5,
+     "escalate": "next"
+    },
+    "multihop": {
+     "start": 1,
+     "verify": "never",
+     "theta": 0.5,
+     "escalate": "next"
+    },
+    "math": {
+     "start": 0,
+     "verify": "never",
+     "theta": 0.5,
+     "escalate": "next"
+    }
+   }
+  },
+  {
+   "accuracy": 0.52,
+   "cost_per_query": 3.87623e-05,
+   "ms_per_query": 3650.5504100002076,
+   "large_per_query": 0.14,
+   "configs": {
+    "fact": {
+     "start": 0,
+     "verify": "never",
+     "theta": 1.01,
+     "escalate": "next"
+    },
+    "multihop": {
+     "start": 1,
+     "verify": "never",
+     "theta": 0.5,
+     "escalate": "next"
+    },
+    "math": {
+     "start": 0,
+     "verify": "split",
+     "theta": 0.5,
+     "escalate": "top"
+    }
+   }
+  },
+  {
+   "accuracy": 0.56,
+   "cost_per_query": 5.530129999999999e-05,
+   "ms_per_query": 3774.022734000184,
+   "large_per_query": 0.16,
+   "configs": {
+    "fact": {
+     "start": 0,
+     "verify": "never",
+     "theta": 1.01,
+     "escalate": "next"
+    },
+    "multihop": {
+     "start": 1,
+     "verify": "never",
+     "theta": 0.5,
+     "escalate": "next"
+    },
+    "math": {
+     "start": 0,
+     "verify": "always",
+     "theta": 0.5,
+     "escalate": "top"
+    }
+   }
+  },
+  {
+   "accuracy": 0.57,
+   "cost_per_query": 6.701820000000003e-05,
+   "ms_per_query": 2885.9404540002083,
+   "large_per_query": 0.36,
+   "configs": {
+    "fact": {
+     "start": 0,
+     "verify": "never",
+     "theta": 1.01,
+     "escalate": "next"
+    },
+    "multihop": {
+     "start": 1,
+     "verify": "never",
+     "theta": 0.5,
+     "escalate": "next"
+    },
+    "math": {
+     "start": 2,
+     "verify": "never",
+     "theta": 1.01,
+     "escalate": "next"
+    }
+   }
+  },
+  {
+   "accuracy": 0.59,
+   "cost_per_query": 7.46879e-05,
+   "ms_per_query": 3531.29678200007,
+   "large_per_query": 0.23,
+   "configs": {
+    "fact": {
+     "start": 2,
+     "verify": "never",
+     "theta": 0.5,
+     "escalate": "next"
+    },
+    "multihop": {
+     "start": 1,
+     "verify": "never",
+     "theta": 0.5,
+     "escalate": "next"
+    },
+    "math": {
+     "start": 0,
+     "verify": "always",
+     "theta": 0.5,
+     "escalate": "top"
+    }
+   }
+  },
+  {
+   "accuracy": 0.6,
+   "cost_per_query": 8.559580000000001e-05,
+   "ms_per_query": 3553.3028310000805,
+   "large_per_query": 0.27,
+   "configs": {
+    "fact": {
+     "start": 2,
+     "verify": "never",
+     "theta": 0.7,
+     "escalate": "next"
+    },
+    "multihop": {
+     "start": 1,
+     "verify": "never",
+     "theta": 0.5,
+     "escalate": "next"
+    },
+    "math": {
+     "start": 0,
+     "verify": "always",
+     "theta": 0.5,
+     "escalate": "top"
+    }
+   }
+  },
+  {
+   "accuracy": 0.61,
+   "cost_per_query": 9.731270000000004e-05,
+   "ms_per_query": 2665.220551000105,
+   "large_per_query": 0.47,
+   "configs": {
+    "fact": {
+     "start": 2,
+     "verify": "never",
+     "theta": 0.7,
+     "escalate": "next"
+    },
+    "multihop": {
+     "start": 1,
+     "verify": "never",
+     "theta": 0.5,
+     "escalate": "next"
+    },
+    "math": {
+     "start": 2,
+     "verify": "never",
+     "theta": 1.01,
+     "escalate": "next"
+    }
+   }
+  },
+  {
+   "accuracy": 0.63,
+   "cost_per_query": 0.0001404577,
+   "ms_per_query": 2201.797340999907,
+   "large_per_query": 0.48,
+   "configs": {
+    "fact": {
+     "start": 3,
+     "verify": "never",
+     "theta": 1.01,
+     "escalate": "next"
+    },
+    "multihop": {
+     "start": 1,
+     "verify": "never",
+     "theta": 0.5,
+     "escalate": "next"
+    },
+    "math": {
+     "start": 0,
+     "verify": "always",
+     "theta": 0.5,
+     "escalate": "top"
+    }
+   }
+  },
+  {
+   "accuracy": 0.64,
+   "cost_per_query": 0.00015217460000000003,
+   "ms_per_query": 1313.7150609999317,
+   "large_per_query": 0.68,
+   "configs": {
+    "fact": {
+     "start": 3,
+     "verify": "never",
+     "theta": 1.01,
+     "escalate": "next"
+    },
+    "multihop": {
+     "start": 1,
+     "verify": "never",
+     "theta": 0.5,
+     "escalate": "next"
+    },
+    "math": {
+     "start": 2,
+     "verify": "never",
+     "theta": 1.01,
+     "escalate": "next"
+    }
+   }
+  },
+  {
+   "accuracy": 0.65,
+   "cost_per_query": 0.00018426000000000006,
+   "ms_per_query": 2290.519464000054,
+   "large_per_query": 0.79,
+   "configs": {
+    "fact": {
+     "start": 2,
+     "verify": "never",
+     "theta": 0.7,
+     "escalate": "next"
+    },
+    "multihop": {
+     "start": 2,
+     "verify": "never",
+     "theta": 1.01,
+     "escalate": "next"
+    },
+    "math": {
+     "start": 2,
+     "verify": "never",
+     "theta": 1.01,
+     "escalate": "next"
+    }
+   }
+  },
+  {
+   "accuracy": 0.67,
+   "cost_per_query": 0.000227405,
+   "ms_per_query": 1827.096253999857,
+   "large_per_query": 0.8,
+   "configs": {
+    "fact": {
+     "start": 3,
+     "verify": "never",
+     "theta": 1.01,
+     "escalate": "next"
+    },
+    "multihop": {
+     "start": 2,
+     "verify": "never",
+     "theta": 1.01,
+     "escalate": "next"
+    },
+    "math": {
+     "start": 0,
+     "verify": "always",
+     "theta": 0.5,
+     "escalate": "top"
+    }
+   }
+  },
+  {
+   "accuracy": 0.68,
+   "cost_per_query": 0.00023912190000000003,
+   "ms_per_query": 939.0139739998813,
+   "large_per_query": 1.0,
+   "configs": {
+    "fact": {
+     "start": 3,
+     "verify": "never",
+     "theta": 1.01,
+     "escalate": "next"
+    },
+    "multihop": {
+     "start": 2,
+     "verify": "never",
+     "theta": 1.01,
+     "escalate": "next"
+    },
+    "math": {
+     "start": 2,
+     "verify": "never",
+     "theta": 1.01,
+     "escalate": "next"
+    }
+   }
+  }
+ ],
+ "tuned": {
+  "accuracy": 0.67,
+  "cost_per_query": 0.000227405,
+  "ms_per_query": 1827.096253999857,
+  "large_per_query": 0.8,
+  "configs": {
+   "fact": {
+    "start": 3,
+    "verify": "never",
+    "theta": 1.01,
+    "escalate": "next"
+   },
+   "multihop": {
+    "start": 2,
+    "verify": "never",
+    "theta": 1.01,
+    "escalate": "next"
+   },
+   "math": {
+    "start": 0,
+    "verify": "always",
+    "theta": 0.5,
+    "escalate": "top"
+   }
+  }
+ },
+ "tuned-budget": {
+  "accuracy": 0.63,
+  "cost_per_query": 0.0001404577,
+  "ms_per_query": 2201.797340999907,
+  "large_per_query": 0.48,
+  "configs": {
+   "fact": {
+    "start": 3,
+    "verify": "never",
+    "theta": 1.01,
+    "escalate": "next"
+   },
+   "multihop": {
+    "start": 1,
+    "verify": "never",
+    "theta": 0.5,
+    "escalate": "next"
+   },
+   "math": {
+    "start": 0,
+    "verify": "always",
+    "theta": 0.5,
+    "escalate": "top"
+   }
+  }
+ }
+}
