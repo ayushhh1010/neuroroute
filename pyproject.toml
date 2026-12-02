@@ -1,0 +1,58 @@
+[project]
+name = "neuroroute"
+version = "0.1.0"
+description = "Per-input inference planner: decides model tier, retrieval, tools, verification and when to stop, with cost and latency tracking."
+readme = "README.md"
+authors = [{ name = "Ayush Kumar" }]
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "fastapi>=0.165.0",
+    "httpx>=0.29.0",
+    "numpy>=2.4.6",
+    "orjson>=3.13.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
+    "python-multipart>=0.0.34",
+    "pyyaml>=6.0.4",
+    "scikit-learn>=1.9.1",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[project.scripts]
+neuroroute = "neuroroute.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.9.7,<0.10.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "respx>=0.23.1",
+    "ruff>=0.17.6",
+]
+eval = [
+    "datasets>=5.2.0",
+    "matplotlib>=3.11.2",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests", "eval"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "ASYNC", "PTH"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "live: calls real models or APIs (skipped unless NEUROROUTE_LIVE=1)",
+]
+addopts = "-q"

@@ -1,0 +1,107 @@
+# NeuroRoute configuration. Every tunable number lives here; code reads it via neuroroute.config.
+# Prices are USD per 1M tokens (list prices fetched 2026-12-02). They feed the *estimated*
+# cost metric only: every call in this project runs on local hardware or a free API tier.
+
+seed: 42
+
+# Which tier map is active. "local" = Ollama on the laptop GPU for small/medium.
+# "hosted" = API-only, used by the public demo where no GPU exists.
+profile: local
+
+profiles:
+  local:
+    small:    { provider: ollama, model: "qwen3:1.7b", params: { think: false } }
+    medium:   { provider: ollama, model: "qwen3:4b-instruct-2507-q4_K_M" }
+    large:    { provider: groq,   model: "openai/gpt-oss-120b", params: { reasoning_effort: low } }
+    verifier: { provider: groq,   model: "openai/gpt-oss-20b",  params: { reasoning_effort: low },
+                fallback: gemini_lite }
+    vision:   { provider: gemini, model: "gemini-2.5-flash-lite" }
+    audio:    { provider: groq_audio, model: "whisper-large-v3-turbo" }
+  hosted:
+    small:    { provider: gemini, model: "gemini-2.5-flash-lite" }
+    medium:   { provider: groq,   model: "openai/gpt-oss-20b",  params: { reasoning_effort: low } }
+    large:    { provider: groq,   model: "openai/gpt-oss-120b", params: { reasoning_effort: low } }
+    verifier: { provider: groq,   model: "openai/gpt-oss-20b",  params: { reasoning_effort: low },
+                fallback: gemini_lite }
+    vision:   { provider: gemini, model: "gemini-2.5-flash-lite" }
+    audio:    { provider: groq_audio, model: "whisper-large-v3-turbo" }
+
+# Named fallbacks a tier can switch to after repeated rate-limit or server errors.
+fallbacks:
+  gemini_lite: { provider: gemini, model: "gemini-2.5-flash-lite" }
+
+providers:
+  ollama:
+    base_url: "http://127.0.0.1:11434"
+    timeout_s: 120
+    num_ctx: 3072
+    keep_alive: "30m"
+  groq:
+    base_url: "https://api.groq.com/openai/v1"
+    api_key_env: GROQ_API_KEY
+    timeout_s: 60
+  groq_audio:
+    base_url: "https://api.groq.com/openai/v1"
+    api_key_env: GROQ_API_KEY
+    timeout_s: 120
+  gemini:
+    base_url: "https://generativelanguage.googleapis.com/v1beta"
+    api_key_env: GEMINI_API_KEY
+    timeout_s: 60
+
+retry:
+  max_attempts: 6
+  base_delay_s: 2.0
+  max_delay_s: 60.0
+
+# USD per 1M tokens. "headline" is what the results table reports; "proxy" is the sensitivity
+# view that prices local models at a public hosted rate (gemma-3-4b-it on OpenRouter).
+pricing:
+  headline:
+    "qwen3:1.7b":                     { in: 0.0,  out: 0.0 }
+    "qwen3:4b-instruct-2507-q4_K_M":  { in: 0.0,  out: 0.0 }
+    "openai/gpt-oss-120b":            { in: 0.33, out: 0.71 }
+    "openai/gpt-oss-20b":             { in: 0.17, out: 0.36 }
+    "gemini-2.5-flash-lite":          { in: 0.10, out: 0.40 }
+    "whisper-large-v3-turbo":         { per_hour: 0.04 }
+  proxy:
+    "qwen3:1.7b":                     { in: 0.05, out: 0.10 }
+    "qwen3:4b-instruct-2507-q4_K_M":  { in: 0.05, out: 0.10 }
+
+generation:
+  answer_max_tokens: 256          # local / non-reasoning answers
+  reasoning_max_tokens: 1536      # gpt-oss answers: reasoning tokens count against this
+  math_max_tokens: 768
+  verifier_max_tokens: 512
+  self_consistency_samples: 3
+  self_consistency_temperature: 0.7
+
+retrieval:
+  corpus_path: data/corpus.jsonl
+  bm25_k: 4
+  max_chars_per_passage: 900
+
+tools:
+  sandbox_timeout_s: 2.0
+  sandbox_max_output_chars: 2000
+
+# Router thresholds. Tuned on the dev split only (eval/tune.py); never on test.
+router:
+  needs_tool_threshold: 0.5
+  needs_retrieval_threshold: 0.5
+  hard_threshold: 0.75            # difficulty above this starts on the medium tier
+  confidence_floor: 0.7           # stop once confidence >= floor
+  sc_skip_verifier_above: 0.99    # unanimous self-consistency skips the paid verifier
+  sc_force_escalate_below: 0.34   # total disagreement escalates without a verifier call
+  confidence_weights: { verifier: 0.6, self_consistency: 0.4 }
+
+budget:
+  max_steps: 8
+  max_cost_usd: 0.01
+  max_latency_s: 60
+
+paths:
+  cache_dir: .cache/llm
+  data_dir: data
+  results_dir: results
+  models_dir: models

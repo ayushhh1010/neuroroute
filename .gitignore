@@ -1,0 +1,32 @@
+# Python / tooling
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Secrets: API keys live only in the environment / Space secrets
+.env
+.env.*
+
+# Model-call and Wikipedia caches (large; rebuilt by any eval run)
+.cache/
+
+# Data: only the frozen eval set is versioned; everything else is rebuilt by eval/build_sets.py
+data/*
+!data/split_ids.json
+!data/questions.jsonl
+
+# Frontend
+web/node_modules/
+web/dist/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
