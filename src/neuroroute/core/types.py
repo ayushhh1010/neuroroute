@@ -94,6 +94,7 @@ class RunResult(BaseModel):
     plan: Plan | None = None
     stop_reason: str = ""
     latency_ms: float = 0.0  # warm latency = wall time minus local model-load time
+    compute_ms: float = 0.0  # sum of recorded step latencies (warm); used for cached replays
     wall_ms: float = 0.0
     load_ms: float = 0.0
     cost_usd: float = 0.0
@@ -138,6 +139,7 @@ class RunResult(BaseModel):
             plan=plan,
             stop_reason=stop_reason,
             latency_ms=max(0.0, wall_ms - load_ms),
+            compute_ms=sum(s.latency_ms for s in steps),
             wall_ms=wall_ms,
             load_ms=load_ms,
             cost_usd=sum(s.cost_usd for s in steps),

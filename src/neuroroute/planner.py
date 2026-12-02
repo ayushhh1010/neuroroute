@@ -70,6 +70,10 @@ LADDERS: dict[str, list[Rung]] = {
 
 
 class Policy(Protocol):
+    """Picks the start rung. Optional attributes the executor honours:
+    ``max_rungs`` (int | None, default None = escalate freely) and ``checks`` (bool, default
+    True = self-consistency and verifier after small/medium rungs)."""
+
     name: str
 
     def start_rung(self, q: Query, s: Scores) -> int: ...
@@ -128,11 +132,47 @@ class RulesPolicy:
 
 
 class FixedRungPolicy:
-    """Always start at the same rung index (used for ablations and oracle label collection)."""
+    """Always start at the same rung index.
 
-    def __init__(self, index: int, name: str | None = None) -> None:
+    ``FixedRungPolicy(0, "cascade")`` is the FrugalGPT-style cascade: start cheapest, escalate on
+    low confidence. With ``max_rungs=1`` it runs exactly one rung (the rung sweep that the eval
+    replays every policy from)."""
+
+    def __init__(
+        self,
+        index: int,
+        name: str | None = None,
+        *,
+        max_rungs: int | None = None,
+        checks: bool = True,
+    ) -> None:
         self.index = index
         self.name = name or f"rung{index}"
+        self.max_rungs = max_rungs
+        self.checks = checks
 
     def start_rung(self, q: Query, s: Scores) -> int:
         return min(self.index, len(LADDERS[s.task]) - 1)
+
+
+def tier_rung(task: str, tier: str) -> int:
+    """Index of the strongest rung that uses ``tier`` on the task's ladder."""
+    idx = [i for i, r in enumerate(LADDERS[task]) if r.tier == tier]
+    if not idx:
+        raise ValueError(f"no {tier} rung on the {task} ladder")
+    return idx[-1]
+
+
+class TierPolicy:
+    """Baseline "always <tier>": one call on that tier's strongest rung (with its retriever or
+    tool), no self-consistency, no verifier, no escalation."""
+
+    max_rungs = 1
+    checks = False
+
+    def __init__(self, tier: str) -> None:
+        self.tier = tier
+        self.name = f"always-{tier}"
+
+    def start_rung(self, q: Query, s: Scores) -> int:
+        return tier_rung(s.task, self.tier)

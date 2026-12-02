@@ -11,6 +11,8 @@ from __future__ import annotations
 import asyncio
 import logging
 import random
+import re
+import time
 from typing import Any
 
 from pydantic import BaseModel
@@ -23,6 +25,19 @@ from neuroroute.llm.providers import PROVIDERS
 log = logging.getLogger(__name__)
 
 _CONCURRENCY = {"ollama": 1, "groq": 4, "groq_audio": 2, "gemini": 4}
+# When a response says fewer than this many tokens remain in the current minute, later calls to
+# that model wait for the window to reset instead of provoking a burst of 429s.
+_TPM_RESERVE = 3000
+
+
+def parse_reset(value: str | None) -> float:
+    """Groq reset headers look like '825ms', '7.66s' or '2m59.56s'. Returns seconds."""
+    if not value:
+        return 0.0
+    total = 0.0
+    for num, unit in re.findall(r"([\d.]+)(ms|h|m|s)", value):
+        total += float(num) * {"ms": 0.001, "s": 1.0, "m": 60.0, "h": 3600.0}[unit]
+    return total
 
 
 class Call(BaseModel):
@@ -46,11 +61,20 @@ class LLMClient:
         settings: Settings,
         providers: dict[str, Provider] | None = None,
         cache: DiskCache | None = None,
+        *,
+        offline: bool = False,
+        allow_fallback: bool = True,
     ) -> None:
         self.settings = settings
         self._providers: dict[str, Provider] = dict(providers or {})
         self.cache = cache or DiskCache(settings.path("cache_dir"))
         self._sems: dict[str, asyncio.Semaphore] = {}
+        # offline: serve from the cache only; a miss is an error (cached eval replays).
+        self.offline = offline
+        # The eval disables fallbacks so one result set never mixes two judges or two models.
+        self.allow_fallback = allow_fallback
+        self._not_before: dict[str, float] = {}
+        self.calls_made = 0
 
     # -- construction helpers -------------------------------------------------------------
     @classmethod
@@ -117,7 +141,7 @@ class LLMClient:
             fallback_used = False
         except ProviderError as exc:
             fb = self.settings.fallbacks.get(spec.fallback or "")
-            if fb is None:
+            if fb is None or not self.allow_fallback:
                 raise
             log.warning("tier %s failed (%s); falling back to %s", tier, exc, fb.model)
             fb_req = req.model_copy(update={"model": fb.model, "params": dict(fb.params)})
@@ -132,11 +156,27 @@ class LLMClient:
             attempts=attempts,
         )
 
+    def _pace(self, model: str, comp: Completion) -> None:
+        remaining = comp.rate_limit.get("x-ratelimit-remaining-tokens")
+        if remaining is None:
+            return
+        try:
+            left = float(remaining)
+        except ValueError:
+            return
+        if left < _TPM_RESERVE:
+            reset = parse_reset(comp.rate_limit.get("x-ratelimit-reset-tokens"))
+            self._not_before[model] = time.monotonic() + reset + 0.25
+
     async def _call_with_retry(self, spec: TierSpec, req: Request) -> tuple[Completion, int]:
         key = cache_key(spec.provider, req)
         cached = self.cache.get(key)
         if cached is not None:
             return cached, 0
+        if self.offline:
+            raise ProviderError(
+                f"cache miss for {spec.model} in offline mode", retryable=False, status=None
+            )
 
         provider = self.provider(spec.provider)
         retry = self.settings.retry
@@ -145,7 +185,12 @@ class LLMClient:
         for attempt in range(1, retry.max_attempts + 1):
             try:
                 async with self._sem(spec.provider):
+                    wait = self._not_before.get(req.model, 0.0) - time.monotonic()
+                    if wait > 0:
+                        await asyncio.sleep(wait)
                     comp = await provider.complete(req)
+                    self.calls_made += 1
+                    self._pace(req.model, comp)
             except ProviderError as exc:
                 last = exc
                 if not exc.retryable:

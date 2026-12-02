@@ -127,6 +127,10 @@ class Engine:
 
         ladder = LADDERS[scores.task]
         idx = self.policy.start_rung(text_q, scores)
+        # Baselines and the rung sweep run a fixed number of rungs, optionally without checks.
+        max_rungs: int | None = getattr(self.policy, "max_rungs", None)
+        checks: bool = getattr(self.policy, "checks", True)
+        rungs_run = 0
         stop_reason = ""
         while True:
             rung = ladder[idx]
@@ -134,14 +138,18 @@ class Engine:
             if blocked:
                 stop_reason = blocked
                 break
-            async for ev in self._run_rung(st, rung, scores):
+            async for ev in self._run_rung(st, rung, scores, checks=checks):
                 yield ev
+            rungs_run += 1
             top = idx == len(ladder) - 1
             if st.confidence is not None and st.confidence >= plan.confidence_floor:
                 stop_reason = "confident"
                 break
             if top:
                 stop_reason = "top_tier"
+                break
+            if max_rungs is not None and rungs_run >= max_rungs:
+                stop_reason = "fixed_rung"
                 break
             nxt = ladder[idx + 1]
             yield {
@@ -269,6 +277,7 @@ class Engine:
         t = time.perf_counter()
         max_chars = self.settings.retrieval.max_chars_per_passage
         cache_hit = False
+        fetch_ms = 0.0
         try:
             if retriever == "bm25":
                 index = self._bm25 or await asyncio.to_thread(
@@ -277,17 +286,21 @@ class Engine:
                 self._bm25 = index
                 hits = index.search_two_hop(st.question, k=self.settings.retrieval.bm25_k + 1)
             else:
-                hits, cache_hit = await self.wiki.search(st.question, k=3)
+                hits, cache_hit, fetch_ms = await self.wiki.search(st.question, k=3)
             passages = [h.render(max_chars) for h in hits]
             error = None
         except Exception as exc:  # retrieval failure degrades to closed-book, never crashes
             passages, error = [], f"{type(exc).__name__}: {exc}"
         st.passages[retriever] = passages
+        latency = (time.perf_counter() - t) * 1000
+        if cache_hit and fetch_ms:
+            # Report the recorded network fetch time, so a cached rerun is not flattered.
+            latency = fetch_ms
         res = self._result(
             st,
             step,
             output="\n".join(p[:120] for p in passages),
-            latency_ms=(time.perf_counter() - t) * 1000,
+            latency_ms=latency,
             cache_hit=cache_hit,
             error=error,
             detail={"titles": [p.split(":", 1)[0] for p in passages]},
@@ -339,7 +352,9 @@ class Engine:
             return math_answer(call.text), call, {"raw": call.text[-400:]}
         return clean_short_answer(call.text), call, {"raw": call.text[:400]}
 
-    async def _run_rung(self, st: _State, rung: Rung, scores: Scores) -> AsyncIterator[Event]:
+    async def _run_rung(
+        self, st: _State, rung: Rung, scores: Scores, *, checks: bool = True
+    ) -> AsyncIterator[Event]:
         if rung.retriever and rung.retriever not in st.passages:
             async for ev in self._retrieve(st, rung.retriever):
                 yield ev
@@ -382,8 +397,8 @@ class Engine:
             yield self._end(tool_res)
 
         st.answer = answer
-        if rung.tier not in SC_TIERS:
-            st.confidence = None  # top tier: nothing to escalate to, so no paid check
+        if rung.tier not in SC_TIERS or not checks:
+            st.confidence = None  # top tier (nothing to escalate to) or a no-check baseline
             return
 
         # Self-consistency: extra samples at the same rung.

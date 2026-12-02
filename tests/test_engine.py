@@ -175,3 +175,51 @@ async def test_fixed_rung_policy_starts_at_large(make_engine) -> None:
     res = await engine.run(Query(id="n", text="What is the capital of Australia?"))
     assert res.large_calls == 1
     assert res.stop_reason == "top_tier"
+
+
+async def test_tier_policy_is_one_call_without_checks(make_engine, settings) -> None:
+    engine, stub = make_engine(lambda req: ["Sydney", "Perth", "Hobart"][req.sample])
+    res = await engine.run(Query(id="o", text="What is the capital of Australia?"))
+    assert res.route.startswith("small")  # sanity: the rules policy escalates on disagreement
+    from neuroroute.planner import TierPolicy
+
+    engine, stub = make_engine(lambda req: "Sydney", policy=TierPolicy("small"))
+    res = await engine.run(Query(id="p", text="What is the capital of Australia?"))
+    # Strongest small rung on the fact ladder is small + Wikipedia; one call, no checks.
+    assert res.route == "wiki>small:rag"
+    assert res.stop_reason == "fixed_rung"
+    assert len(stub.calls) == 1
+    assert res.confidence is None
+
+
+async def test_single_rung_sweep_keeps_checks(make_engine, settings) -> None:
+    def script(req):
+        if tier_of(req, settings) == "verifier":
+            return "P(correct) = 0.2"
+        return ["Canberra", "Canberra", "Sydney"][req.sample]
+
+    engine, _ = make_engine(script, policy=FixedRungPolicy(0, "rung0", max_rungs=1))
+    res = await engine.run(Query(id="q", text="What is the capital of Australia?"))
+    assert res.stop_reason == "fixed_rung"  # low confidence, but the sweep never escalates
+    assert res.route == "small:closed>self_consistency>verifier"
+
+
+async def test_offline_cache_miss_is_an_error(settings, tmp_path) -> None:
+    import pytest
+
+    from neuroroute.llm.base import ProviderError
+    from neuroroute.llm.cache import DiskCache
+    from neuroroute.llm.client import LLMClient
+
+    llm = LLMClient(settings, cache=DiskCache(tmp_path), offline=True)
+    with pytest.raises(ProviderError, match="offline"):
+        await llm.complete("large", [{"role": "user", "content": "hi"}])
+
+
+def test_parse_reset() -> None:
+    from neuroroute.llm.client import parse_reset
+
+    assert abs(parse_reset("825ms") - 0.825) < 1e-9
+    assert parse_reset("7.66s") == 7.66
+    assert abs(parse_reset("2m59.56s") - 179.56) < 1e-9
+    assert parse_reset(None) == 0.0

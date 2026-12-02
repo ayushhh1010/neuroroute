@@ -21,9 +21,9 @@ class FakeWiki:
         ]
         self.calls = 0
 
-    async def search(self, query: str, k: int = 3) -> tuple[list[Passage], bool]:
+    async def search(self, query: str, k: int = 3) -> tuple[list[Passage], bool, float]:
         self.calls += 1
-        return self.passages[:k], False
+        return self.passages[:k], False, 0.0
 
     async def aclose(self) -> None:
         return None
