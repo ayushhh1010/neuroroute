@@ -124,8 +124,8 @@ def create_app(
         return request.client.host if request.client else "unknown"
 
     @app.get("/api/health")
-    async def health() -> dict[str, Any]:
-        return {
+    async def health(request: Request) -> dict[str, Any]:
+        out: dict[str, Any] = {
             "status": "ok",
             "version": __version__,
             "profile": settings.profile,
@@ -133,6 +133,14 @@ def create_app(
             "daily_queries_remaining": quota.remaining,
             "ready": "engine" in state,
         }
+        if ip_header:
+            # Whether the edge set the client-IP header on this request (never the IP itself):
+            # without it, every visitor falls back to the proxy's address and shares one limit.
+            out["client_ip_header"] = {
+                "name": ip_header,
+                "present": bool(request.headers.get(ip_header, "").strip()),
+            }
+        return out
 
     @app.get("/api/presets")
     async def presets() -> list[dict[str, Any]]:

@@ -1,8 +1,27 @@
 import type { EngineEvent, Health, Preset, Summary, Trace } from "./types";
 
-// Same origin when FastAPI serves the build; a separate backend (e.g. Render) when the static
-// Space is built with VITE_API_URL set.
-const API = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "") ?? "";
+const BUILD_API = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, "");
+let API = BUILD_API ?? "";
+
+/**
+ * Find the live backend. In order: VITE_API_URL at build time; else `api_url` in a config.json
+ * next to the page, which a static host (the Hugging Face Space) can edit without a rebuild;
+ * else this page's own origin, which is how FastAPI serves the build. Returns "" for same origin.
+ */
+export async function initApi(): Promise<string> {
+  if (BUILD_API === undefined) {
+    try {
+      const r = await fetch("config.json", { cache: "no-store" });
+      if (r.ok) {
+        const url = ((await r.json()) as { api_url?: string }).api_url?.trim();
+        if (url) API = url.replace(/\/$/, "");
+      }
+    } catch {
+      /* no config.json, or not JSON: same origin */
+    }
+  }
+  return API;
+}
 
 export async function getHealth(timeoutMs = 4000): Promise<Health | null> {
   const ctl = new AbortController();

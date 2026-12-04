@@ -82,6 +82,20 @@ class Policy(Protocol):
     def start_rung(self, q: Query, s: Scores) -> int: ...
 
 
+SC_TIERS = {"small", "medium"}  # tiers whose extra samples are free (local) or cheap
+
+
+def verifies_at(policy: Policy, task: str, rung: Rung) -> bool:
+    """Whether the executor calls the verifier on a high-risk answer from ``rung``.
+
+    Checks run only below the top tier (there is nothing to escalate to from the top), and a
+    policy with a per-task verify mode overrides the high-risk rule."""
+    if rung.tier not in SC_TIERS or not getattr(policy, "checks", True):
+        return False
+    verify_mode = getattr(policy, "verify_mode", None)
+    return verify_mode is None or verify_mode(task) != "never"
+
+
 def make_plan(policy: Policy, q: Query, s: Scores, settings: Settings) -> Plan:
     b, r = settings.budget, settings.router
     floor_for = getattr(policy, "floor_for", None)
@@ -109,7 +123,11 @@ def make_plan(policy: Policy, q: Query, s: Scores, settings: Settings) -> Plan:
     why = [f"task={s.task} (p={s.features.get('p_' + s.task, 0):.2f})"]
     why.append(f"difficulty={s.difficulty:.2f}")
     if s.risk >= 0.5:
-        why.append("high risk: always verify")
+        why.append(
+            "high risk: the verifier checks the answer"
+            if verifies_at(policy, s.task, rung)
+            else "high risk, but no verifier on this rung"
+        )
     return Plan(
         steps=rung.steps(set()),
         rationale=f"Start at {rung.label} on the {s.task} ladder ({', '.join(why)}).",

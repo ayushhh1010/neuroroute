@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { ask, AskError, getHealth, getPresets, loadReplay } from "./api";
+import { ask, AskError, getHealth, getPresets, initApi, loadReplay } from "./api";
 import { Results } from "./components/Results";
 import { TraceView } from "./components/TraceView";
 import { emptyTrace, reduce, replayEvents } from "./trace";
@@ -21,6 +21,7 @@ export default function App() {
   const [trace, dispatch] = useReducer(reducer, emptyTrace());
   const [busy, setBusy] = useState(false);
   const [banner, setBanner] = useState<string | null>(null);
+  const [waking, setWaking] = useState(false);
   const [selected, setSelected] = useState<Trace | null>(null);
   const timers = useRef<number[]>([]);
   const abort = useRef<AbortController | null>(null);
@@ -30,13 +31,35 @@ export default function App() {
       setTraces(traces);
       setSummary(summary);
     });
-    getHealth().then((h) => {
-      setHealth(h);
-      if (h?.ready) {
-        setTab("ask");
-        getPresets().then(setPresets);
-      }
+    // A backend on a free host sleeps when idle and takes a minute or two to wake. The health
+    // request itself wakes it, so keep asking every 10 s for up to 3 minutes before settling on
+    // replay mode. Same for a backend that answers but is still loading its index.
+    let cancelled = false;
+    let tries = 0;
+    let timer = 0;
+    initApi().then((api) => {
+      const check = () =>
+        getHealth(api ? 8000 : 4000).then((h) => {
+          if (cancelled) return;
+          if (h?.ready) {
+            setHealth(h);
+            setWaking(false);
+            setTab("ask");
+            getPresets().then(setPresets);
+          } else if ((api || h) && ++tries < 18) {
+            setWaking(true);
+            timer = window.setTimeout(check, 10000);
+          } else {
+            setHealth(h);
+            setWaking(false);
+          }
+        });
+      check();
     });
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, []);
 
   const stopReplay = () => {
@@ -88,7 +111,13 @@ export default function App() {
           <p>Per-question inference planning: which model, which evidence, which tools, which checks, and when to stop.</p>
         </div>
         <span className={`mode ${live ? "live" : ""}`}>
-          {health === undefined ? "checking backend…" : live ? `live · ${health.profile} profile` : "replay mode"}
+          {live
+            ? `live · ${health.profile} profile`
+            : waking
+              ? "waking live backend…"
+              : health === undefined
+                ? "checking backend…"
+                : "replay mode"}
         </span>
       </header>
 
@@ -120,8 +149,20 @@ export default function App() {
       )}
 
       <footer>
-        Models: small/medium run locally (Qwen3 1.7B / 4B via Ollama) in the eval; large is gpt-oss-120b and the
-        verifier gpt-oss-20b on Groq. Costs are estimates from list prices. Source on GitHub.
+        Evaluated models: small and medium run locally (Qwen3 1.7B / 4B via Ollama); large is gpt-oss-120b and the
+        verifier gpt-oss-20b on Groq.
+        {live && health.profile !== "local" && (
+          <>
+            {" "}
+            This live backend runs the {health.profile} profile instead: small {health.tiers.small}, medium{" "}
+            {health.tiers.medium}, large {health.tiers.large}, so its answers are not the evaluated system's.
+          </>
+        )}{" "}
+        Costs are estimates from list prices.{" "}
+        <a href="https://github.com/ayushhh1010/neuroroute" target="_blank" rel="noreferrer">
+          Source on GitHub
+        </a>
+        .
       </footer>
     </div>
   );
@@ -189,7 +230,14 @@ function AskPanel({
       {presets.length > 0 && (
         <div className="presets">
           {presets.map((p) => (
-            <button key={p.label} disabled={busy} onClick={() => (setText(p.text), go(p.text))} title={p.expect}>
+            <button
+              key={p.label}
+              type="button"
+              aria-pressed={p.text === text.trim()}
+              disabled={busy}
+              onClick={() => (setText(p.text), go(p.text))}
+              title={p.expect}
+            >
               {p.label}
             </button>
           ))}

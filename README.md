@@ -1,5 +1,7 @@
 # NeuroRoute
 
+[![CI](https://github.com/ayushhh1010/neuroroute/actions/workflows/ci.yml/badge.svg)](https://github.com/ayushhh1010/neuroroute/actions/workflows/ci.yml)
+
 An adaptive inference router. NeuroRoute decides, for each query:
 
 - which model tier to use;
@@ -204,11 +206,12 @@ config hash and live-call count is in `results/runs/meta.jsonl`.
 
 ## Hosted demo
 
-There are two pieces, both on free plans. Neither is deployed yet.
+There are two pieces, both on free plans. The live service is deployed at
+https://neuroroute-uhh2.onrender.com; the Space is not deployed yet.
 
 - **Static demo** (Hugging Face Space, planned). The built web app with the recorded traces and
   results. It makes no model calls.
-- **Live queries** (Render free web service). The `Dockerfile` serves the API and the UI from one
+- **Live queries** ([Render free web service](https://neuroroute-uhh2.onrender.com)). The `Dockerfile` serves the API and the UI from one
   container. It runs the `hosted` profile, with every tier on a free API because Render has no GPU.
   `render.yaml` is a Render Blueprint: create the Blueprint from this repository and Render asks
   for `GROQ_API_KEY` and `GEMINI_API_KEY`.
@@ -223,9 +226,17 @@ Measured locally in the same image with the same limits (`--cpus 0.1 --memory 51
 - peak memory was 260 MB across a fact question, a multi-hop question, a math question and an
   image question.
 
-To point the static demo's live tab at the Render service, build the UI with
-`VITE_API_URL=https://<your-service>.onrender.com`. Then set `NEUROROUTE_CORS_ORIGINS` on Render
-to the Space's URL.
+To package the static demo, run:
+
+```powershell
+uv run python scripts/build_space.py --api-url https://<your-service>.onrender.com
+```
+
+This writes `build/space/`, which is uploaded as the Space's whole repository. Leave out
+`--api-url` for a replay-only Space. The backend URL is stored in the Space's `config.json`, so it
+can be changed there later without a rebuild. When the page opens, it checks the backend for up to
+3 minutes while a sleeping Render instance wakes. Until the backend answers, it stays in replay
+mode.
 
 Guards on the public server (all set under `server:` in `configs/default.yaml`):
 
@@ -237,8 +248,9 @@ Guards on the public server (all set under `server:` in `configs/default.yaml`):
 These keep the demo from using up the free quotas. On Render, the per-client limits key on the
 `CF-Connecting-IP` header (`NEUROROUTE_CLIENT_IP_HEADER` in `render.yaml`). Render's
 `X-Forwarded-For` keeps whatever the caller sent, so it can be spoofed. If that header turns out
-to be absent on a web service, every visitor shares one client's limit. Check it after the first
-deploy. The global daily cap holds either way.
+to be absent on a web service, every visitor shares one client's limit. `/api/health` reports
+`client_ip_header.present` (whether the header arrived, never the address itself), so this can be
+checked from outside. The global daily cap holds either way.
 
 The hosted profile uses different small and medium models from the evaluated local profile, so its
 answers are not the measured system's.
@@ -256,6 +268,8 @@ answers are not the measured system's.
 | `models/` | Trained estimator |
 | `results/` | Per-question eval rows, tuning outputs, paired statistics |
 | `tests/` | Offline tests with stub models (`uv run pytest`) |
+| `scripts/` | Static Hugging Face Space packaging |
+| `.github/workflows/` | CI: ruff, the tests, and the web build, on every push and pull request |
 
 ## License
 

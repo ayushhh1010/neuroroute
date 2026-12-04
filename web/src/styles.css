@@ -69,6 +69,9 @@ button { font: inherit; }
 .ask button:disabled, .presets button:disabled { opacity: 0.5; cursor: default; }
 .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .presets button { background: var(--accent-soft); color: var(--accent); border-color: transparent; padding: 5px 12px; font-size: 13px; }
+/* The preset whose question is in the box: solid, and not dimmed while it runs. */
+.presets button[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.presets button[aria-pressed="true"]:disabled { opacity: 1; }
 .file { font-size: 13px; color: var(--accent); cursor: pointer; }
 .file input { display: none; }
 
@@ -144,6 +147,7 @@ th { font-size: 12px; color: var(--muted); font-weight: 600; }
 tr.ours td { background: var(--accent-soft); font-weight: 600; }
 .note { font-size: 13px; color: var(--muted); }
 footer { margin-top: 40px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+footer a { color: var(--accent); }
 
 @media (max-width: 640px) {
   .step-head { flex-wrap: wrap; }

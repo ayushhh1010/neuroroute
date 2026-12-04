@@ -24,7 +24,7 @@ from neuroroute.core.types import Plan, Query, RunResult, Scores, Step, StepResu
 from neuroroute.estimator import Estimator
 from neuroroute.llm.base import Message, ProviderError
 from neuroroute.llm.client import Call, LLMClient
-from neuroroute.planner import LADDERS, Policy, Rung, make_plan
+from neuroroute.planner import LADDERS, SC_TIERS, Policy, Rung, make_plan
 from neuroroute.retrieve.bm25 import BM25Index, get_index
 from neuroroute.retrieve.wiki import WikiRetriever
 from neuroroute.tools.calc import CalcError, as_arithmetic, calc
@@ -32,7 +32,6 @@ from neuroroute.tools.py_sandbox import run_python
 from neuroroute.verify import VerifyDecision, combine, decide, verifier_score
 
 Event = dict[str, Any]
-SC_TIERS = {"small", "medium"}  # tiers whose extra samples are free (local) or cheap
 
 
 @dataclass

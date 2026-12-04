@@ -111,6 +111,11 @@ def test_rate_limit_keys_on_edge_ip_header(client_for, monkeypatch) -> None:
         # ...while a different client (as the edge reports it) has its own allowance.
         assert ask("198.51.100.9", "10.0.0.1") == 200
 
+        # Health says whether the edge header arrived, so a deploy can be checked from outside.
+        seen = c.get("/api/health", headers={"cf-connecting-ip": "203.0.113.7"}).json()
+        assert seen["client_ip_header"] == {"name": "cf-connecting-ip", "present": True}
+        assert c.get("/api/health").json()["client_ip_header"]["present"] is False
+
 
 def test_global_daily_quota(client_for) -> None:
     with client_for(daily_queries=1) as c:
