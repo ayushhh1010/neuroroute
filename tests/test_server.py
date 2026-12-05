@@ -146,3 +146,16 @@ def test_daily_quota_counts_down() -> None:
     assert q.take().allowed and q.take().allowed
     assert not q.take().allowed
     assert q.remaining == 0
+
+
+def test_live_server_fails_slow_calls_fast() -> None:
+    from neuroroute.config import load_settings
+    from neuroroute.server.app import interactive_settings
+
+    base = load_settings()
+    live = interactive_settings(base)
+    assert live.retry.max_attempts == base.server.max_retry_attempts
+    assert live.retry.max_delay_s == base.server.max_retry_wait_s
+    assert max(p.timeout_s for p in live.providers.values()) <= base.server.provider_timeout_s
+    # The eval's settings are untouched.
+    assert base.retry.max_delay_s == 60.0 and base.providers["ollama"].timeout_s == 120

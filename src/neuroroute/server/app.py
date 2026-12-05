@@ -60,7 +60,19 @@ def server_policy(settings: Settings) -> Policy:
     return RulesPolicy(settings) if name == "rules" else TunedPolicy(name)
 
 
+def interactive_settings(settings: Settings) -> Settings:
+    """A copy with the server's shorter retries and timeouts (``server:`` in the config)."""
+    srv = settings.server
+    s = settings.model_copy(deep=True)
+    s.retry.max_attempts = min(s.retry.max_attempts, srv.max_retry_attempts)
+    s.retry.max_delay_s = min(s.retry.max_delay_s, srv.max_retry_wait_s)
+    for spec in s.providers.values():
+        spec.timeout_s = min(spec.timeout_s, srv.provider_timeout_s)
+    return s
+
+
 def default_engine(settings: Settings) -> Engine:
+    settings = interactive_settings(settings)
     return Engine(
         settings,
         LLMClient(settings, allow_fallback=True),

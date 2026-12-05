@@ -12,6 +12,7 @@ import ast
 import math
 import operator
 import re
+from decimal import Decimal, localcontext
 from fractions import Fraction
 
 MAX_EXPR_CHARS = 300
@@ -58,7 +59,12 @@ def _eval(node: ast.AST) -> Number:
     if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
         if isinstance(node.value, bool):
             raise CalcError("booleans are not numbers here")
-        return Fraction(node.value) if isinstance(node.value, int) else node.value
+        if isinstance(node.value, int):
+            return _check(Fraction(node.value))
+        if not math.isfinite(node.value):
+            raise CalcError("number too large")
+        # repr gives the literal as written ("0.1"), so decimal literals stay exact too.
+        return _check(Fraction(repr(node.value)))
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
         v = _eval(node.operand)
         return v if isinstance(node.op, ast.UAdd) else -v
@@ -108,14 +114,35 @@ def evaluate(expr: str) -> Number:
     return _eval(tree)
 
 
+SIG_DIGITS = 12  # for results with no exact decimal form (1/3, sqrt(2), pi)
+
+
+def _plain(d: Decimal) -> str:
+    """Positional notation, never scientific, with no trailing zeros."""
+    s = format(d, "f")
+    if "." in s:
+        s = s.rstrip("0").rstrip(".")
+    return "0" if s in ("", "-0") else s
+
+
 def format_number(value: Number) -> str:
-    if isinstance(value, Fraction):
-        if value.denominator == 1:
-            return str(value.numerator)
-        value = float(value)
-    if float(value).is_integer():
-        return str(int(value))
-    return f"{value:.6g}" if abs(value) < 1e-4 or abs(value) >= 1e9 else f"{round(value, 6):g}"
+    """Exact where the result has a finite decimal form (49999999.5, 0.3), otherwise rounded to
+    12 significant digits (3333333.33333). Never in scientific notation."""
+    if isinstance(value, float):  # sqrt, pi, a fractional power: already inexact
+        if value.is_integer() and abs(value) < 2**53:
+            return str(int(value))
+        return _plain(Decimal(f"{value:.{SIG_DIGITS}g}"))
+    if value.denominator == 1:
+        return str(value.numerator)
+    den = value.denominator
+    for p in (2, 5):
+        while den % p == 0:
+            den //= p
+    # A denominator of only 2s and 5s terminates: give every digit. Otherwise round.
+    digits = max(SIG_DIGITS, len(str(value.numerator)) + len(str(value.denominator)) + 2)
+    with localcontext() as ctx:
+        ctx.prec = digits if den == 1 else SIG_DIGITS
+        return _plain(Decimal(value.numerator) / Decimal(value.denominator))
 
 
 def calc(expr: str) -> str:
@@ -155,6 +182,14 @@ def as_arithmetic(question: str) -> str | None:
     ):
         return None
     if not re.search(r"[\+\-\*/%\^×÷]|sqrt", q):
+        return None
+    # "-" or "/" between digits with no spaces reads as a date, phone number or phrase as often as
+    # a sum (12/25/2024, 9-1-1, 24/7), so leave those to the model. "17 - 4", "1 / 3" and
+    # "17 minus 4" still count.
+    if re.search(r"\d[-/]\d", q):
+        return None
+    # "200 + 15%" could mean 200.15 or 230; leave it to the model. "15% * 80" and "7 % 3" stay.
+    if re.search(r"[-+]\s*\d+(?:\.\d+)?\s*%", q):
         return None
     try:
         evaluate(q)

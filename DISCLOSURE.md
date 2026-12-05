@@ -92,6 +92,25 @@ Ways test information was visible before or during tuning:
 Prompts, retrieval settings and model choices were not changed after the sweep, since any change
 would invalidate the cache keys.
 
+Changes made after the test run, for the public demo, none of which changes a reported number:
+
+- **Sandbox hardening.** Three ways for generated code to get past the import check were found and
+  closed: a module that an allowed module re-exports (`fractions.sys`), dunder names such as
+  `__loader__`, and generator frame attributes. The child process now also runs without `open`,
+  `exec` and similar builtins. `datetime` and `calendar` were added to the allowed imports. All
+  469 programs in the eval cache were re-run before and after: every output is identical.
+- **Time budget.** A run that is out of time but has no answer yet now tries one more rung instead
+  of returning nothing. No evaluated run ever stopped on the time budget.
+- **Live-server waits.** The demo server caps retries (3 attempts, at most 10 s apart) and provider
+  timeouts (30 s), so a rate-limited call fails fast and the router escalates. The eval settings
+  are unchanged.
+- **Calculator.** Digits joined by `-` or `/` with no spaces (`9-1-1`, `12/25/2024`, `24/7`) and
+  `a + b%` no longer count as pure arithmetic; they go to the model. Results print exactly where
+  a finite decimal exists, otherwise to 12 significant digits, never in scientific notation. No
+  eval question is pure arithmetic under either version, so the calculator never ran in the eval.
+- **Plan text.** For high-risk questions, the plan now says whether the verifier will actually
+  run, instead of always claiming it will.
+
 ## Data
 
 | Dataset | Use | License (from its Hugging Face dataset card) |

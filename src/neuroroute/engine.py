@@ -170,7 +170,9 @@ class Engine:
         n_new = len(rung.steps(set(st.passages))) + 1  # + confidence check
         if len(st.steps) + n_new > plan.max_steps:
             return "budget_steps"
-        if st.elapsed_s >= plan.max_latency_s:
+        # Out of time stops a run that has an answer; with none yet, one more rung beats
+        # returning nothing after the wait (e.g. every small-model program failed).
+        if st.elapsed_s >= plan.max_latency_s and st.answer.strip():
             return "budget_time"
         spec = self.settings.tier(rung.tier)
         price = self.settings.price(spec.model)

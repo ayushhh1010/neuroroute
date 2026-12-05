@@ -98,6 +98,11 @@ class ServerSpec(BaseModel):
     max_text_chars: int = 1000
     max_image_mb: float = 4.0
     max_audio_mb: float = 10.0
+    # Someone is waiting on a live query: fail a slow or rate-limited call fast and let the router
+    # escalate, instead of waiting out a long retry-after. The eval keeps the patient defaults.
+    max_retry_attempts: int = 3
+    max_retry_wait_s: float = 10.0
+    provider_timeout_s: float = 30.0
 
 
 class PathsSpec(BaseModel):

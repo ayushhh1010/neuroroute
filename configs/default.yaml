@@ -114,6 +114,9 @@ server:
   max_text_chars: 1000
   max_image_mb: 4
   max_audio_mb: 10
+  max_retry_attempts: 3     # live queries fail a slow or rate-limited call fast and escalate
+  max_retry_wait_s: 10
+  provider_timeout_s: 30
 
 paths:
   cache_dir: .cache/llm

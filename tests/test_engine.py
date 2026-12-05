@@ -105,6 +105,25 @@ async def test_broken_programs_escalate_to_large(make_engine, settings) -> None:
     assert tool_steps and all(s.error and "rejected" in s.error for s in tool_steps)
 
 
+async def test_time_budget_never_ends_without_an_answer(make_engine, settings) -> None:
+    # Every small-model program fails and the time budget is already spent: the run still takes
+    # one more rung rather than returning nothing. With an answer in hand, it stops on time.
+    settings.budget.max_latency_s = 0.0
+
+    def script(req):
+        if tier_of(req, settings) == "large":
+            return "Step 1 ... Final answer: 18"
+        return "```python\nimport os\nprint(os.getcwd())\n```"  # rejected by the sandbox
+
+    engine, _ = make_engine(script)
+    res = await engine.run(Query(id="tb", text=JANET))
+    assert res.answer == "18" and res.large_calls == 1
+
+    engine, _ = make_engine(lambda req: ["Sydney", "Perth", "Hobart"][req.sample])
+    res = await engine.run(Query(id="tb2", text="What is the capital of Australia?"))
+    assert res.answer and res.stop_reason == "budget_time"
+
+
 async def test_multihop_uses_bm25(make_engine) -> None:
     engine, _ = make_engine(lambda req: "Gamma City")
     res = await engine.run(

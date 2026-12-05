@@ -1,27 +1,91 @@
 """Restricted Python execution for program-of-thought math.
 
 What this enforces (and all it claims):
-  1. A static AST allowlist: only imports of math, fractions, decimal, statistics, itertools and
-     functools; no dunder attributes; no exec/eval/open/compile/__import__/getattr and friends.
-     Code that names a socket, file or OS module is rejected before it runs.
-  2. Execution in a separate, isolated interpreter (``python -I``) with an empty environment, a
-     temporary working directory and a wall-clock timeout (2 s by default). The child is killed on
-     timeout, and output is truncated.
-  3. On POSIX only, CPU-time and address-space rlimits are also applied.
-It is NOT an OS-level sandbox (no seccomp/containers on Windows): the AST allowlist is the
-security boundary, and the subprocess and timeout contain bugs and runaway loops.
+  1. A static AST check: only imports of the modules in ``ALLOWED_IMPORTS``; no dunder names
+     except ``__name__``; no attribute starting with ``_``; no frame or code-object attributes
+     (``gi_frame``, ``f_globals``, ...); no attribute that names a module reachable from an
+     allowed one but not itself allowed (``fractions.sys``, ``statistics.random``, ...); no
+     exec/eval/open/compile/getattr and friends. Code that reaches for a file, socket or OS
+     module this way is rejected before it runs.
+  2. Execution in a separate, isolated interpreter (``python -I -S``) with an empty environment, a
+     temporary working directory and a wall-clock timeout (2 s by default). The program runs with
+     ``open``, ``exec``, ``eval`` and the other names above removed from its builtins, and with an
+     import hook that admits only ``ALLOWED_IMPORTS``. The child is killed on timeout, and output
+     is truncated.
+  3. On POSIX only, CPU-time, address-space and file-size rlimits are also applied.
+It is NOT an OS-level sandbox (no seccomp/containers on Windows): the AST check and the restricted
+builtins are the security boundary, and the subprocess and timeout contain bugs and runaway loops.
 """
 
 from __future__ import annotations
 
 import ast
+import importlib
 import os
 import subprocess
 import sys
 import tempfile
+import types
 from dataclasses import dataclass
 
-ALLOWED_IMPORTS = {"math", "fractions", "decimal", "statistics", "itertools", "functools"}
+ALLOWED_IMPORTS = {
+    "math",
+    "fractions",
+    "decimal",
+    "statistics",
+    "itertools",
+    "functools",
+    "datetime",
+    "calendar",
+}
+ALLOWED_DUNDER_NAMES = {"__name__"}  # for ``if __name__ == "__main__":``
+# Frame, code and traceback attributes: from any generator, coroutine or traceback they lead to a
+# frame's globals, and from there to the real builtins.
+FRAME_ATTRS = {
+    "gi_frame",
+    "gi_code",
+    "gi_yieldfrom",
+    "cr_frame",
+    "cr_code",
+    "cr_await",
+    "ag_frame",
+    "ag_code",
+    "ag_await",
+    "f_globals",
+    "f_locals",
+    "f_builtins",
+    "f_back",
+    "f_code",
+    "tb_frame",
+    "tb_next",
+}
+
+
+def _reachable_module_attrs(allowed: set[str]) -> set[str]:
+    """Public attribute names that hold a module on an allowed module (``fractions.sys``,
+    ``calendar.datetime``, ...), followed through allowed modules. Those naming a module that is
+    not itself allowed are blocked: ``sys`` alone leads to ``sys.modules`` and every module."""
+    blocked: set[str] = set()
+    seen: set[str] = set()
+    todo = sorted(allowed)
+    while todo:
+        name = todo.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        mod = importlib.import_module(name)
+        for attr in dir(mod):
+            value = getattr(mod, attr, None)
+            if attr.startswith("_") or not isinstance(value, types.ModuleType):
+                continue
+            if attr in allowed and value.__name__ == attr:
+                todo.append(attr)
+            else:
+                blocked.add(attr)
+    return blocked
+
+
+MODULE_ATTRS = _reachable_module_attrs(ALLOWED_IMPORTS)
 FORBIDDEN_NAMES = {
     "open",
     "exec",
@@ -79,9 +143,14 @@ def check_code(code: str) -> None:
         elif isinstance(node, ast.ImportFrom):
             if (node.module or "").split(".")[0] not in ALLOWED_IMPORTS or node.level:
                 raise SandboxViolation(f"import from {node.module!r} is not allowed")
-        elif isinstance(node, ast.Name) and node.id in FORBIDDEN_NAMES:
+        elif isinstance(node, ast.Name) and (
+            node.id in FORBIDDEN_NAMES
+            or (node.id.startswith("__") and node.id not in ALLOWED_DUNDER_NAMES)
+        ):
             raise SandboxViolation(f"name {node.id!r} is not allowed")
-        elif isinstance(node, ast.Attribute) and node.attr.startswith("_"):
+        elif isinstance(node, ast.Attribute) and (
+            node.attr.startswith("_") or node.attr in FRAME_ATTRS or node.attr in MODULE_ATTRS
+        ):
             raise SandboxViolation(f"attribute {node.attr!r} is not allowed")
         elif isinstance(node, (ast.Global, ast.Nonlocal, ast.AsyncFunctionDef, ast.Await)):
             raise SandboxViolation(f"{type(node).__name__} is not allowed")
@@ -95,6 +164,27 @@ def _limits() -> None:  # pragma: no cover - POSIX only, runs in the child
     resource.setrlimit(resource.RLIMIT_FSIZE, (0, 0))
 
 
+# Runs in the child: the program is read from stdin and executed with restricted builtins and an
+# import hook limited to the allowlist. Module code imported from there keeps the real builtins,
+# so allowed modules work normally; the program itself cannot name ``open``, ``exec`` and so on.
+_RUNNER = """
+import builtins, sys
+allowed = set(sys.argv[1].split(","))
+removed = set(sys.argv[2].split(","))
+real_import = builtins.__import__
+
+def guarded_import(name, globals=None, locals=None, fromlist=(), level=0):
+    if level or name.split(".")[0] not in allowed:
+        raise ImportError("import of %r is not allowed" % name)
+    return real_import(name, globals, locals, fromlist, level)
+
+safe = {k: v for k, v in vars(builtins).items() if k not in removed}
+safe["__import__"] = guarded_import
+program = compile(sys.stdin.read(), "<program>", "exec")
+exec(program, {"__builtins__": safe, "__name__": "__main__"})
+"""
+
+
 def run_python(code: str, timeout_s: float = 2.0, max_output: int = 2000) -> SandboxResult:
     try:
         check_code(code)
@@ -106,7 +196,16 @@ def run_python(code: str, timeout_s: float = 2.0, max_output: int = 2000) -> San
             env["SYSTEMROOT"] = os.environ.get("SYSTEMROOT", r"C:\Windows")
         try:
             proc = subprocess.run(
-                [sys.executable, "-I", "-S", "-c", code],
+                [
+                    sys.executable,
+                    "-I",
+                    "-S",
+                    "-c",
+                    _RUNNER,
+                    ",".join(sorted(ALLOWED_IMPORTS)),
+                    ",".join(sorted(FORBIDDEN_NAMES - {"__builtins__", "__import__"})),
+                ],
+                input=code,
                 cwd=tmp,
                 env=env,
                 capture_output=True,
