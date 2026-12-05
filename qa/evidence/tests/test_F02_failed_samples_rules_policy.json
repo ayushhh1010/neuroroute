@@ -1,0 +1,9 @@
+{
+  "test": "qa/tests/test_f_loop.py::test_F02_failed_samples_rules_policy",
+  "started": "2026-12-05T13:06:38",
+  "answer": "41",
+  "stop": "confident",
+  "conf": 1.0,
+  "verifier_calls": 0,
+  "outcome": "failed"
+}

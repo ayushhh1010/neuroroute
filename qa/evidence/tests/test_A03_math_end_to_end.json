@@ -1,0 +1,224 @@
+{
+  "test": "qa/tests/test_a_smoke.py::test_A03_math_end_to_end",
+  "started": "2026-12-05T13:03:38",
+  "final": {
+    "query_id": "live-89d1c1fc51",
+    "policy": "tuned",
+    "answer": "42",
+    "confidence": 0.97,
+    "steps": [
+      {
+        "index": 0,
+        "step": {
+          "kind": "model",
+          "target": "small",
+          "params": {
+            "mode": "pot"
+          },
+          "reason": "small:pot"
+        },
+        "output": "42",
+        "latency_ms": 1.0,
+        "tokens_in": 79,
+        "tokens_out": 6,
+        "cost_usd": 3.8700000000000006e-05,
+        "cost_proxy_usd": 3.8700000000000006e-05,
+        "confidence": null,
+        "cache_hit": false,
+        "model": "gemini-3.5-flash-lite",
+        "provider": "fake",
+        "error": null,
+        "detail": {
+          "load_ms": 0.0,
+          "fallback": false,
+          "code": "print(6 * 7)",
+          "sandbox_error": "",
+          "sandbox_ms": 103.35629998007789
+        }
+      },
+      {
+        "index": 1,
+        "step": {
+          "kind": "tool",
+          "target": "python",
+          "params": {},
+          "reason": "run the generated program"
+        },
+        "output": "42",
+        "latency_ms": 103.35629998007789,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "cost_proxy_usd": 0.0,
+        "confidence": null,
+        "cache_hit": false,
+        "model": null,
+        "provider": null,
+        "error": null,
+        "detail": {}
+      },
+      {
+        "index": 2,
+        "step": {
+          "kind": "verify",
+          "target": "self_consistency",
+          "params": {},
+          "reason": "3 samples agree?"
+        },
+        "output": "1.00",
+        "latency_ms": 2.0,
+        "tokens_in": 158,
+        "tokens_out": 12,
+        "cost_usd": 7.740000000000001e-05,
+        "cost_proxy_usd": 7.740000000000001e-05,
+        "confidence": 1.0,
+        "cache_hit": false,
+        "model": null,
+        "provider": null,
+        "error": null,
+        "detail": {
+          "samples": [
+            "42",
+            "42",
+            "42"
+          ],
+          "majority": "42",
+          "load_ms": 0.0
+        }
+      },
+      {
+        "index": 3,
+        "step": {
+          "kind": "verify",
+          "target": "verifier",
+          "params": {},
+          "reason": "policy verifies every answer of this task"
+        },
+        "output": "0.95",
+        "latency_ms": 1.0,
+        "tokens_in": 89,
+        "tokens_out": 4,
+        "cost_usd": 1.657e-05,
+        "cost_proxy_usd": 1.657e-05,
+        "confidence": 0.95,
+        "cache_hit": false,
+        "model": "openai/gpt-oss-20b",
+        "provider": "fake",
+        "error": null,
+        "detail": {
+          "reason": "policy verifies every answer of this task"
+        }
+      },
+      {
+        "index": 4,
+        "step": {
+          "kind": "stop",
+          "target": "confident",
+          "params": {},
+          "reason": "confident"
+        },
+        "output": "42",
+        "latency_ms": 0.0,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "cost_proxy_usd": 0.0,
+        "confidence": 0.97,
+        "cache_hit": false,
+        "model": null,
+        "provider": null,
+        "error": null,
+        "detail": {}
+      }
+    ],
+    "scores": {
+      "difficulty": 0.556,
+      "needs_retrieval": 0.0434,
+      "needs_tool": 0.606,
+      "risk": 0.0,
+      "modality": "text",
+      "task": "math",
+      "features": {
+        "n_chars": 59.0,
+        "n_words": 15.0,
+        "n_numbers": 2.0,
+        "n_ops": 0.0,
+        "n_math_words": 1.0,
+        "n_compare": 0.0,
+        "n_capitalized": 1.0,
+        "n_sentences": 2.0,
+        "risk_hits": 0.0,
+        "arithmetic_only": 0.0,
+        "wh_who": 0.0,
+        "wh_what": 0.0,
+        "wh_when": 0.0,
+        "wh_where": 0.0,
+        "wh_which": 0.0,
+        "wh_why": 0.0,
+        "wh_how": 0.0,
+        "p_fact": 0.3505662799794563,
+        "p_multihop": 0.043401954808374416,
+        "p_math": 0.6060317652121694
+      },
+      "latency_ms": 4.133799986448139
+    },
+    "plan": {
+      "steps": [
+        {
+          "kind": "model",
+          "target": "small",
+          "params": {
+            "mode": "pot"
+          },
+          "reason": "small:pot"
+        },
+        {
+          "kind": "tool",
+          "target": "python",
+          "params": {},
+          "reason": "run the generated program"
+        }
+      ],
+      "max_cost_usd": 0.01,
+      "max_steps": 8,
+      "max_latency_s": 60.0,
+      "confidence_floor": 0.5,
+      "policy": "tuned",
+      "rationale": "Start at small:pot on the math ladder (task=math (p=0.61), difficulty=0.56)."
+    },
+    "stop_reason": "confident",
+    "latency_ms": 237.40990000078455,
+    "compute_ms": 107.35629998007789,
+    "wall_ms": 237.40990000078455,
+    "load_ms": 0.0,
+    "cost_usd": 0.00013267000000000002,
+    "cost_proxy_usd": 0.00013267000000000002,
+    "tokens_in": 326,
+    "tokens_out": 22,
+    "large_calls": 0,
+    "route": "small:pot>python>self_consistency>verifier"
+  },
+  "calls": [
+    [
+      "pot",
+      "small",
+      0
+    ],
+    [
+      "pot",
+      "small",
+      1
+    ],
+    [
+      "pot",
+      "small",
+      2
+    ],
+    [
+      "verify",
+      "verifier",
+      0
+    ]
+  ],
+  "outcome": "passed"
+}

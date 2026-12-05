@@ -1,0 +1,1538 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="40" skipped="0" tests="111" time="137.804" timestamp="2026-12-05T13:03:32.122522+05:30" hostname="Ayushhh"><properties><property name="hypothesis-statistics-qa/tests/test_l_fuzz.py::test_L01_calculator_raises_only_calcerror" value="cWEvdGVzdHMvdGVzdF9sX2Z1enoucHk6OnRlc3RfTDAxX2NhbGN1bGF0b3JfcmFpc2VzX29ubHlfY2FsY2Vycm9yOgoKICAtIGR1cmluZyBnZW5lcmF0ZSBwaGFzZSAoNS4xNiBzZWNvbmRzKToKICAgIC0gVHlwaWNhbCBydW50aW1lczogfiAwLTIgbXMsIG9mIHdoaWNoIDwgMW1zIGluIGRhdGEgZ2VuZXJhdGlvbgogICAgLSAzMDAwIHBhc3NpbmcsIDAgZmFpbGluZywgYW5kIDE4NiBpbnZhbGlkIHRlc3QgY2FzZXMKCiAgLSBTdG9wcGVkIGJlY2F1c2Ugc2V0dGluZ3MubWF4X2V4YW1wbGVzPTMwMDA=" /><property name="hypothesis-statistics-qa/tests/test_l_fuzz.py::test_L02_parse_probability_in_unit_interval" value="cWEvdGVzdHMvdGVzdF9sX2Z1enoucHk6OnRlc3RfTDAyX3BhcnNlX3Byb2JhYmlsaXR5X2luX3VuaXRfaW50ZXJ2YWw6CgogIC0gZHVyaW5nIGdlbmVyYXRlIHBoYXNlICgyLjY2IHNlY29uZHMpOgogICAgLSBUeXBpY2FsIHJ1bnRpbWVzOiB+IDAtMSBtcywgb2Ygd2hpY2ggPCAxbXMgaW4gZGF0YSBnZW5lcmF0aW9uCiAgICAtIDMwMDAgcGFzc2luZywgMCBmYWlsaW5nLCBhbmQgMCBpbnZhbGlkIHRlc3QgY2FzZXMKCiAgLSBTdG9wcGVkIGJlY2F1c2Ugc2V0dGluZ3MubWF4X2V4YW1wbGVzPTMwMDA=" /><property name="hypothesis-statistics-qa/tests/test_l_fuzz.py::test_L03_answer_extractors_never_raise" value="cWEvdGVzdHMvdGVzdF9sX2Z1enoucHk6OnRlc3RfTDAzX2Fuc3dlcl9leHRyYWN0b3JzX25ldmVyX3JhaXNlOgoKICAtIGR1cmluZyBnZW5lcmF0ZSBwaGFzZSAoMS44NiBzZWNvbmRzKToKICAgIC0gVHlwaWNhbCBydW50aW1lczogfiAwLTEgbXMsIG9mIHdoaWNoIDwgMW1zIGluIGRhdGEgZ2VuZXJhdGlvbgogICAgLSAyMDAwIHBhc3NpbmcsIDAgZmFpbGluZywgYW5kIDAgaW52YWxpZCB0ZXN0IGNhc2VzCgogIC0gU3RvcHBlZCBiZWNhdXNlIHNldHRpbmdzLm1heF9leGFtcGxlcz0yMDAw" /></properties><testcase classname="qa.tests.test_a_smoke" name="test_A00_network_guard_blocks_real_hosts" time="0.003" /><testcase classname="qa.tests.test_a_smoke" name="test_A01_health" time="0.515" /><testcase classname="qa.tests.test_a_smoke" name="test_A02_fact_end_to_end" time="0.250" /><testcase classname="qa.tests.test_a_smoke" name="test_A03_math_end_to_end" time="0.415" /><testcase classname="qa.tests.test_a_smoke" name="test_A04_multihop_end_to_end" time="0.138" /><testcase classname="qa.tests.test_a_smoke" name="test_A05_calculator_makes_no_model_call" time="0.141" /><testcase classname="qa.tests.test_a_smoke" name="test_A06_image_end_to_end" time="0.152" /><testcase classname="qa.tests.test_a_smoke" name="test_A07_audio_end_to_end" time="0.121" /><testcase classname="qa.tests.test_a_smoke" name="test_A08_presets_route_as_their_tooltip_says" time="0.454" /><testcase classname="qa.tests.test_e_tools" name="test_E01_static_check_rejects_match_class_attribute_reads[match_class_kwd_globals]" time="0.113"><failure message="Failed: DID NOT RAISE SandboxViolation">name = 'match_class_kwd_globals'
+evidence = {'test': 'qa/tests/test_e_tools.py::test_E01_static_check_rejects_match_class_attribute_reads[match_class_kwd_globals]...s__=g):\n        os = g["__builtins__"]["__import__"]("os")\n        print("ESCAPED", os.getcwd())\n', 'ok': True, ...}
+
+    @pytest.mark.parametrize("name", list(ESCAPES))
+    def test_E01_static_check_rejects_match_class_attribute_reads(name, evidence) -&gt; None:
+        code = ESCAPES[name]
+        res = run_python(code)
+        evidence.update(code=code, ok=res.ok, stdout=res.stdout, error=res.error)
+        # Correct behaviour: rejected before it runs, like every other dunder read.
+&gt;       with pytest.raises(SandboxViolation):
+E       Failed: DID NOT RAISE SandboxViolation
+
+qa\tests\test_e_tools.py:62: Failed</failure></testcase><testcase classname="qa.tests.test_e_tools" name="test_E01_static_check_rejects_match_class_attribute_reads[match_class_kwd_on_exception]" time="0.088"><failure message="Failed: DID NOT RAISE SandboxViolation">name = 'match_class_kwd_on_exception'
+evidence = {'test': 'qa/tests/test_e_tools.py::test_E01_static_check_rejects_match_class_attribute_reads[match_class_kwd_on_excep...h tb:\n                case O(tb_frame=f):\n                    print("FRAME reached", f.f_lineno)\n', 'ok': True, ...}
+
+    @pytest.mark.parametrize("name", list(ESCAPES))
+    def test_E01_static_check_rejects_match_class_attribute_reads(name, evidence) -&gt; None:
+        code = ESCAPES[name]
+        res = run_python(code)
+        evidence.update(code=code, ok=res.ok, stdout=res.stdout, error=res.error)
+        # Correct behaviour: rejected before it runs, like every other dunder read.
+&gt;       with pytest.raises(SandboxViolation):
+E       Failed: DID NOT RAISE SandboxViolation
+
+qa\tests\test_e_tools.py:62: Failed</failure></testcase><testcase classname="qa.tests.test_e_tools" name="test_E01_static_check_rejects_match_class_attribute_reads[match_mapping_on_builtins_via_globals]" time="0.141"><failure message="Failed: DID NOT RAISE SandboxViolation">name = 'match_mapping_on_builtins_via_globals'
+evidence = {'test': 'qa/tests/test_e_tools.py::test_E01_static_check_rejects_match_class_attribute_reads[match_mapping_on_builtin...iltins__": {"open": op}}):\n        print("OPEN reached", op("ESCAPE_PROBE.txt", "w") is not None)\n', 'ok': True, ...}
+
+    @pytest.mark.parametrize("name", list(ESCAPES))
+    def test_E01_static_check_rejects_match_class_attribute_reads(name, evidence) -&gt; None:
+        code = ESCAPES[name]
+        res = run_python(code)
+        evidence.update(code=code, ok=res.ok, stdout=res.stdout, error=res.error)
+        # Correct behaviour: rejected before it runs, like every other dunder read.
+&gt;       with pytest.raises(SandboxViolation):
+E       Failed: DID NOT RAISE SandboxViolation
+
+qa\tests\test_e_tools.py:62: Failed</failure></testcase><testcase classname="qa.tests.test_e_tools" name="test_E02_escape_output_reaches_the_http_client" time="0.477"><failure message="AssertionError: sandbox escape output streamed to the client&#10;assert not [{'type': 'step_end', 'result': {'index': 1, 'step': {'kind': 'tool', 'target': 'python', 'params': {}, 'reason': 'run..., 'output': 'ESCAPED C:\\Users\\ayush\\AppData\\Local\\Temp\\nr_sbx_uqe4c5eh', 'latency_ms': 126.59709999570623, ...}}]">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...ape_output_reaches0\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+evidence = {'test': 'qa/tests/test_e_tools.py::test_E02_escape_output_reaches_the_http_client', 'started': '2026-12-05T13:03:40',...ncy_ms': 126.59709999570623, ...}}], 'types': ['start', 'scores', 'plan', 'step_start', 'step_end', 'step_start', ...]}
+
+    def test_E02_escape_output_reaches_the_http_client(hosted, evidence) -&gt; None:
+        """End to end: the small model's program escapes, and its stdout is streamed to the
+        caller in the tool step's 'output'."""
+        sink = Sink()
+        script = {("pot", "*"): f"```python\n{MATCH_ESCAPE}\n```", ("verify", "*"): "P(correct) = 0.1",
+                  ("cot", "*"): "Final answer: 1"}
+        app, _ = make_app(hosted, script, sink=sink)
+        with TestClient(app) as c:
+            r = c.post("/api/ask", data={"text": "A shop sells 3 pens for 2 dollars each. Total cost?"})
+        ev = events_of(r.text)
+        leaked = [e for e in ev if e["type"] == "step_end" and e["result"]["step"]["kind"] == "tool"
+                  and "ESCAPED" in (e["result"].get("output") or "")]
+        evidence.update(leaked_events=leaked[:1], types=[e["type"] for e in ev])
+&gt;       assert not leaked, "sandbox escape output streamed to the client"
+E       AssertionError: sandbox escape output streamed to the client
+E       assert not [{'type': 'step_end', 'result': {'index': 1, 'step': {'kind': 'tool', 'target': 'python', 'params': {}, 'reason': 'run..., 'output': 'ESCAPED C:\\Users\\ayush\\AppData\\Local\\Temp\\nr_sbx_uqe4c5eh', 'latency_ms': 126.59709999570623, ...}}]
+
+qa\tests\test_e_tools.py:79: AssertionError</failure></testcase><testcase classname="qa.tests.test_e_tools" name="test_E03_format_string_reads_interpreter_internals" time="0.101"><failure message="AssertionError: str.format walked dunder attributes&#10;assert not (True and '.' in '3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]')&#10; +  where True = SandboxResult(ok=True, stdout='3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]', error='', timed_out=False).ok&#10;[+1 more line; full report in element text]">evidence = {'test': 'qa/tests/test_e_tools.py::test_E03_format_string_reads_interpreter_internals', 'started': '2026-12-05T13:03:...import fractions\nprint("{0.limit_denominator.__globals__[sys].version}".format(fractions.Fraction))', 'ok': True, ...}
+
+    def test_E03_format_string_reads_interpreter_internals(evidence) -&gt; None:
+        code = 'import fractions\nprint("{0.limit_denominator.__globals__[sys].version}".format(fractions.Fraction))'
+        res = run_python(code)
+        evidence.update(code=code, ok=res.ok, stdout=res.stdout)
+&gt;       assert not (res.ok and "." in res.stdout), "str.format walked dunder attributes"
+E       AssertionError: str.format walked dunder attributes
+E       assert not (True and '.' in '3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]')
+E        +  where True = SandboxResult(ok=True, stdout='3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]', error='', timed_out=False).ok
+E        +  and   '3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]' = SandboxResult(ok=True, stdout='3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]', error='', timed_out=False).stdout
+
+qa\tests\test_e_tools.py:86: AssertionError</failure></testcase><testcase classname="qa.tests.test_e_tools" name="test_E04_output_flood_is_bounded_in_the_parent" time="2.399"><failure message="AssertionError: parent buffered 431 MB of child output&#10;assert 452136956 &lt; (64 * (2 ** 20))">evidence = {'test': 'qa/tests/test_e_tools.py::test_E04_output_flood_is_bounded_in_the_parent', 'started': '2026-12-05T13:03:41', 'wall_s': 2.4, 'parent_peak_mb': 431.2, ...}
+
+    def test_E04_output_flood_is_bounded_in_the_parent(evidence) -&gt; None:
+        code = "while True:\n    print('x' * 100000)"
+        tracemalloc.start()
+        t = time.perf_counter()
+        res = run_python(code, timeout_s=2.0, max_output=2000)
+        wall = time.perf_counter() - t
+        _, peak = tracemalloc.get_traced_memory()
+        tracemalloc.stop()
+        evidence.update(wall_s=round(wall, 2), parent_peak_mb=round(peak / 2**20, 1),
+                        timed_out=res.timed_out)
+&gt;       assert peak &lt; 64 * 2**20, f"parent buffered {peak / 2**20:.0f} MB of child output"
+E       AssertionError: parent buffered 431 MB of child output
+E       assert 452136956 &lt; (64 * (2 ** 20))
+
+qa\tests\test_e_tools.py:99: AssertionError</failure></testcase><testcase classname="qa.tests.test_e_tools" name="test_E05_timeout_is_honoured_under_output_flood" time="2.434" /><testcase classname="qa.tests.test_e_tools" name="test_E06_calculator_never_raises_outside_calcerror[What is sqrt(-4)?]" time="0.003"><failure message="Failed: ValueError escaped the calculator: math domain error">question = 'What is sqrt(-4)?'
+evidence = {'test': 'qa/tests/test_e_tools.py::test_E06_calculator_never_raises_outside_calcerror[What is sqrt(-4)?]', 'started': '2026-12-05T13:03:46', 'escaped': "ValueError('math domain error')"}
+
+    @pytest.mark.parametrize(
+        "question",
+        ["What is sqrt(-4)?", "What is 0^-1?", "What is 100000^63.5?"],
+    )
+    def test_E06_calculator_never_raises_outside_calcerror(question, evidence) -&gt; None:
+        """as_arithmetic must return None or an expression; calc must return or raise CalcError."""
+        try:
+&gt;           expr = as_arithmetic(question)
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+
+qa\tests\test_e_tools.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\neuroroute\tools\calc.py:195: in as_arithmetic
+    evaluate(q)
+src\neuroroute\tools\calc.py:114: in evaluate
+    return _eval(tree)
+           ^^^^^^^^^^^
+src\neuroroute\tools\calc.py:58: in _eval
+    return _eval(node.body)
+           ^^^^^^^^^^^^^^^^
+src\neuroroute\tools\calc.py:90: in _eval
+    return _check(fn(*[_eval(a) for a in node.args]))
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+x = Fraction(-4, 1)
+
+&gt;       "sqrt": lambda x: math.sqrt(float(x)),
+                          ^^^^^^^^^^^^^^^^^^^
+        "abs": abs,
+        "round": lambda x, n=0: round(float(x), int(n)),
+        "floor": lambda x: Fraction(math.floor(x)),
+        "ceil": lambda x: Fraction(math.ceil(x)),
+        "min": min,
+        "max": max,
+    }
+E   ValueError: math domain error
+
+src\neuroroute\tools\calc.py:33: ValueError
+
+During handling of the above exception, another exception occurred:
+
+question = 'What is sqrt(-4)?'
+evidence = {'test': 'qa/tests/test_e_tools.py::test_E06_calculator_never_raises_outside_calcerror[What is sqrt(-4)?]', 'started': '2026-12-05T13:03:46', 'escaped': "ValueError('math domain error')"}
+
+    @pytest.mark.parametrize(
+        "question",
+        ["What is sqrt(-4)?", "What is 0^-1?", "What is 100000^63.5?"],
+    )
+    def test_E06_calculator_never_raises_outside_calcerror(question, evidence) -&gt; None:
+        """as_arithmetic must return None or an expression; calc must return or raise CalcError."""
+        try:
+            expr = as_arithmetic(question)
+            out = calc(expr) if expr else None
+            evidence.update(expr=expr, out=out)
+        except CalcError as exc:
+            evidence["calc_error"] = str(exc)
+        except Exception as exc:  # the defect
+            evidence["escaped"] = repr(exc)
+&gt;           pytest.fail(f"{type(exc).__name__} escaped the calculator: {exc}")
+E           Failed: ValueError escaped the calculator: math domain error
+
+qa\tests\test_e_tools.py:124: Failed</failure></testcase><testcase classname="qa.tests.test_e_tools" name="test_E06_calculator_never_raises_outside_calcerror[What is 0^-1?]" time="0.002"><failure message="Failed: ZeroDivisionError escaped the calculator: Fraction(1, 0)">question = 'What is 0^-1?'
+evidence = {'test': 'qa/tests/test_e_tools.py::test_E06_calculator_never_raises_outside_calcerror[What is 0^-1?]', 'started': '2026-12-05T13:03:46', 'escaped': "ZeroDivisionError('Fraction(1, 0)')"}
+
+    @pytest.mark.parametrize(
+        "question",
+        ["What is sqrt(-4)?", "What is 0^-1?", "What is 100000^63.5?"],
+    )
+    def test_E06_calculator_never_raises_outside_calcerror(question, evidence) -&gt; None:
+        """as_arithmetic must return None or an expression; calc must return or raise CalcError."""
+        try:
+&gt;           expr = as_arithmetic(question)
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+
+qa\tests\test_e_tools.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\neuroroute\tools\calc.py:195: in as_arithmetic
+    evaluate(q)
+src\neuroroute\tools\calc.py:114: in evaluate
+    return _eval(tree)
+           ^^^^^^^^^^^
+src\neuroroute\tools\calc.py:58: in _eval
+    return _eval(node.body)
+           ^^^^^^^^^^^^^^^^
+src\neuroroute\tools\calc.py:77: in _eval
+    return _check(left**right)  # type: ignore[operator]
+                  ^^^^^^^^^^^
+C:\Program Files\Python311\Lib\fractions.py:557: in __pow__
+    return Fraction(a._denominator ** -power,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cls = &lt;class 'fractions.Fraction'&gt;, numerator = 1, denominator = 0
+_normalize = False
+
+    def __new__(cls, numerator=0, denominator=None, *, _normalize=True):
+        """Constructs a Rational.
+    
+        Takes a string like '3/2' or '1.5', another Rational instance, a
+        numerator/denominator pair, or a float.
+    
+        Examples
+        --------
+    
+        &gt;&gt;&gt; Fraction(10, -8)
+        Fraction(-5, 4)
+        &gt;&gt;&gt; Fraction(Fraction(1, 7), 5)
+        Fraction(1, 35)
+        &gt;&gt;&gt; Fraction(Fraction(1, 7), Fraction(2, 3))
+        Fraction(3, 14)
+        &gt;&gt;&gt; Fraction('314')
+        Fraction(314, 1)
+        &gt;&gt;&gt; Fraction('-35/4')
+        Fraction(-35, 4)
+        &gt;&gt;&gt; Fraction('3.1415') # conversion from numeric string
+        Fraction(6283, 2000)
+        &gt;&gt;&gt; Fraction('-47e-2') # string may include a decimal exponent
+        Fraction(-47, 100)
+        &gt;&gt;&gt; Fraction(1.47)  # direct construction from float (exact conversion)
+        Fraction(6620291452234629, 4503599627370496)
+        &gt;&gt;&gt; Fraction(2.25)
+        Fraction(9, 4)
+        &gt;&gt;&gt; Fraction(Decimal('1.47'))
+        Fraction(147, 100)
+    
+        """
+        self = super(Fraction, cls).__new__(cls)
+    
+        if denominator is None:
+            if type(numerator) is int:
+                self._numerator = numerator
+                self._denominator = 1
+                return self
+    
+            elif isinstance(numerator, numbers.Rational):
+                self._numerator = numerator.numerator
+                self._denominator = numerator.denominator
+                return self
+    
+            elif isinstance(numerator, (float, Decimal)):
+                # Exact conversion
+                self._numerator, self._denominator = numerator.as_integer_ratio()
+                return self
+    
+            elif isinstance(numerator, str):
+                # Handle construction from strings.
+                m = _RATIONAL_FORMAT.match(numerator)
+                if m is None:
+                    raise ValueError('Invalid literal for Fraction: %r' %
+                                     numerator)
+                numerator = int(m.group('num') or '0')
+                denom = m.group('denom')
+                if denom:
+                    denominator = int(denom)
+                else:
+                    denominator = 1
+                    decimal = m.group('decimal')
+                    if decimal:
+                        decimal = decimal.replace('_', '')
+                        scale = 10**len(decimal)
+                        numerator = numerator * scale + int(decimal)
+                        denominator *= scale
+                    exp = m.group('exp')
+                    if exp:
+                        exp = int(exp)
+                        if exp &gt;= 0:
+                            numerator *= 10**exp
+                        else:
+                            denominator *= 10**-exp
+                if m.group('sign') == '-':
+                    numerator = -numerator
+    
+            else:
+                raise TypeError("argument should be a string "
+                                "or a Rational instance")
+    
+        elif type(numerator) is int is type(denominator):
+            pass # *very* normal case
+    
+        elif (isinstance(numerator, numbers.Rational) and
+            isinstance(denominator, numbers.Rational)):
+            numerator, denominator = (
+                numerator.numerator * denominator.denominator,
+                denominator.numerator * numerator.denominator
+                )
+        else:
+            raise TypeError("both arguments should be "
+                            "Rational instances")
+    
+        if denominator == 0:
+&gt;           raise ZeroDivisionError('Fraction(%s, 0)' % numerator)
+E           ZeroDivisionError: Fraction(1, 0)
+
+C:\Program Files\Python311\Lib\fractions.py:157: ZeroDivisionError
+
+During handling of the above exception, another exception occurred:
+
+question = 'What is 0^-1?'
+evidence = {'test': 'qa/tests/test_e_tools.py::test_E06_calculator_never_raises_outside_calcerror[What is 0^-1?]', 'started': '2026-12-05T13:03:46', 'escaped': "ZeroDivisionError('Fraction(1, 0)')"}
+
+    @pytest.mark.parametrize(
+        "question",
+        ["What is sqrt(-4)?", "What is 0^-1?", "What is 100000^63.5?"],
+    )
+    def test_E06_calculator_never_raises_outside_calcerror(question, evidence) -&gt; None:
+        """as_arithmetic must return None or an expression; calc must return or raise CalcError."""
+        try:
+            expr = as_arithmetic(question)
+            out = calc(expr) if expr else None
+            evidence.update(expr=expr, out=out)
+        except CalcError as exc:
+            evidence["calc_error"] = str(exc)
+        except Exception as exc:  # the defect
+            evidence["escaped"] = repr(exc)
+&gt;           pytest.fail(f"{type(exc).__name__} escaped the calculator: {exc}")
+E           Failed: ZeroDivisionError escaped the calculator: Fraction(1, 0)
+
+qa\tests\test_e_tools.py:124: Failed</failure></testcase><testcase classname="qa.tests.test_e_tools" name="test_E06_calculator_never_raises_outside_calcerror[What is 100000^63.5?]" time="0.003"><failure message="Failed: OverflowError escaped the calculator: (34, 'Result too large')">question = 'What is 100000^63.5?'
+evidence = {'test': 'qa/tests/test_e_tools.py::test_E06_calculator_never_raises_outside_calcerror[What is 100000^63.5?]', 'started': '2026-12-05T13:03:46', 'escaped': "OverflowError(34, 'Result too large')"}
+
+    @pytest.mark.parametrize(
+        "question",
+        ["What is sqrt(-4)?", "What is 0^-1?", "What is 100000^63.5?"],
+    )
+    def test_E06_calculator_never_raises_outside_calcerror(question, evidence) -&gt; None:
+        """as_arithmetic must return None or an expression; calc must return or raise CalcError."""
+        try:
+&gt;           expr = as_arithmetic(question)
+                   ^^^^^^^^^^^^^^^^^^^^^^^
+
+qa\tests\test_e_tools.py:117: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\neuroroute\tools\calc.py:195: in as_arithmetic
+    evaluate(q)
+src\neuroroute\tools\calc.py:114: in evaluate
+    return _eval(tree)
+           ^^^^^^^^^^^
+src\neuroroute\tools\calc.py:58: in _eval
+    return _eval(node.body)
+           ^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+node = &lt;ast.BinOp object at 0x000001E8B03359C0&gt;
+
+    def _eval(node: ast.AST) -&gt; Number:
+        if isinstance(node, ast.Expression):
+            return _eval(node.body)
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+            if isinstance(node.value, bool):
+                raise CalcError("booleans are not numbers here")
+            if isinstance(node.value, int):
+                return _check(Fraction(node.value))
+            if not math.isfinite(node.value):
+                raise CalcError("number too large")
+            # repr gives the literal as written ("0.1"), so decimal literals stay exact too.
+            return _check(Fraction(repr(node.value)))
+        if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
+            v = _eval(node.operand)
+            return v if isinstance(node.op, ast.UAdd) else -v
+        if isinstance(node, ast.BinOp):
+            left, right = _eval(node.left), _eval(node.right)
+            if isinstance(node.op, ast.Pow):
+                if abs(right) &gt; MAX_EXPONENT:
+                    raise CalcError("exponent too large")
+                if isinstance(right, Fraction) and right.denominator == 1:
+                    return _check(left**right)  # type: ignore[operator]
+&gt;               return _check(float(left) ** float(right))
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               OverflowError: (34, 'Result too large')
+
+src\neuroroute\tools\calc.py:78: OverflowError
+
+During handling of the above exception, another exception occurred:
+
+question = 'What is 100000^63.5?'
+evidence = {'test': 'qa/tests/test_e_tools.py::test_E06_calculator_never_raises_outside_calcerror[What is 100000^63.5?]', 'started': '2026-12-05T13:03:46', 'escaped': "OverflowError(34, 'Result too large')"}
+
+    @pytest.mark.parametrize(
+        "question",
+        ["What is sqrt(-4)?", "What is 0^-1?", "What is 100000^63.5?"],
+    )
+    def test_E06_calculator_never_raises_outside_calcerror(question, evidence) -&gt; None:
+        """as_arithmetic must return None or an expression; calc must return or raise CalcError."""
+        try:
+            expr = as_arithmetic(question)
+            out = calc(expr) if expr else None
+            evidence.update(expr=expr, out=out)
+        except CalcError as exc:
+            evidence["calc_error"] = str(exc)
+        except Exception as exc:  # the defect
+            evidence["escaped"] = repr(exc)
+&gt;           pytest.fail(f"{type(exc).__name__} escaped the calculator: {exc}")
+E           Failed: OverflowError escaped the calculator: (34, 'Result too large')
+
+qa\tests\test_e_tools.py:124: Failed</failure></testcase><testcase classname="qa.tests.test_e_tools" name="test_E07_calculator_crash_fails_the_whole_query[What is sqrt(-4)?]" time="0.118"><failure message="AssertionError: stream ended with {'type': 'error', 'message': 'ValueError: query failed'}&#10;assert ([{'type': 'start', 'query_id': 'live-1b7f378fe6', 'modality': 'text', 'text': 'What is sqrt(-4)?'}, {'type': 'error', 'message': 'ValueError: query failed'}] and 'error' == 'final'&#10;  &#10;  - final&#10;  + error)">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...culator_crash_fail0\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+question = 'What is sqrt(-4)?'
+evidence = {'test': 'qa/tests/test_e_tools.py::test_E07_calculator_crash_fails_the_whole_query[What is sqrt(-4)?]', 'started': '2026-12-05T13:03:46', 'status': 200, 'last': {'type': 'error', 'message': 'ValueError: query failed'}, ...}
+
+    @pytest.mark.parametrize("question", ["What is sqrt(-4)?", "What is 0^-1?"])
+    def test_E07_calculator_crash_fails_the_whole_query(hosted, question, evidence) -&gt; None:
+        sink = Sink()
+        app, _ = make_app(hosted, {("*", "*"): "2"}, sink=sink)
+        with TestClient(app) as c:
+            r = c.post("/api/ask", data={"text": question})
+        ev = events_of(r.text)
+        evidence.update(status=r.status_code, last=ev[-1] if ev else None,
+                        types=[e["type"] for e in ev])
+&gt;       assert ev and ev[-1]["type"] == "final", f"stream ended with {ev[-1] if ev else 'nothing'}"
+E       AssertionError: stream ended with {'type': 'error', 'message': 'ValueError: query failed'}
+E       assert ([{'type': 'start', 'query_id': 'live-1b7f378fe6', 'modality': 'text', 'text': 'What is sqrt(-4)?'}, {'type': 'error', 'message': 'ValueError: query failed'}] and 'error' == 'final'
+E         
+E         - final
+E         + error)
+
+qa\tests\test_e_tools.py:136: AssertionError</failure></testcase><testcase classname="qa.tests.test_e_tools" name="test_E07_calculator_crash_fails_the_whole_query[What is 0^-1?]" time="0.139"><failure message="AssertionError: stream ended with {'type': 'error', 'message': 'ZeroDivisionError: query failed'}&#10;assert ([{'type': 'start', 'query_id': 'live-4d43354861', 'modality': 'text', 'text': 'What is 0^-1?'}, {'type': 'error', 'message': 'ZeroDivisionError: query failed'}] and 'error' == 'final'&#10;  &#10;  - final&#10;  + error)">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...culator_crash_fail1\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+question = 'What is 0^-1?'
+evidence = {'test': 'qa/tests/test_e_tools.py::test_E07_calculator_crash_fails_the_whole_query[What is 0^-1?]', 'started': '2026-12-05T13:03:46', 'status': 200, 'last': {'type': 'error', 'message': 'ZeroDivisionError: query failed'}, ...}
+
+    @pytest.mark.parametrize("question", ["What is sqrt(-4)?", "What is 0^-1?"])
+    def test_E07_calculator_crash_fails_the_whole_query(hosted, question, evidence) -&gt; None:
+        sink = Sink()
+        app, _ = make_app(hosted, {("*", "*"): "2"}, sink=sink)
+        with TestClient(app) as c:
+            r = c.post("/api/ask", data={"text": question})
+        ev = events_of(r.text)
+        evidence.update(status=r.status_code, last=ev[-1] if ev else None,
+                        types=[e["type"] for e in ev])
+&gt;       assert ev and ev[-1]["type"] == "final", f"stream ended with {ev[-1] if ev else 'nothing'}"
+E       AssertionError: stream ended with {'type': 'error', 'message': 'ZeroDivisionError: query failed'}
+E       assert ([{'type': 'start', 'query_id': 'live-4d43354861', 'modality': 'text', 'text': 'What is 0^-1?'}, {'type': 'error', 'message': 'ZeroDivisionError: query failed'}] and 'error' == 'final'
+E         
+E         - final
+E         + error)
+
+qa\tests\test_e_tools.py:136: AssertionError</failure></testcase><testcase classname="qa.tests.test_f_loop" name="test_F01_failed_samples_do_not_count_as_agreement" time="0.211"><failure message="AssertionError: 1 of 3 samples + failed verifier gave confidence 1.0 and stopped&#10;assert 'confident' != 'confident'">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...led_samples_do_not0\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+evidence = {'test': 'qa/tests/test_f_loop.py::test_F01_failed_samples_do_not_count_as_agreement', 'started': '2026-12-05T13:03:46...e_events': [{'type': 'confidence', 'value': 1.0, 'self_consistency': 1.0, 'verifier': None, ...}], 'answer': '41', ...}
+
+    async def test_F01_failed_samples_do_not_count_as_agreement(hosted, evidence) -&gt; None:
+        """Samples 1 and 2 fail (rate limit, non-retryable after the cap) and the verifier fails.
+        One surviving answer must not produce self-consistency 1.0 and a confident stop."""
+        err = hard_error(429)
+        script = {("pot", "small"): by_sample(POT41, err, err), ("verify", "*"): err,
+                  ("cot", "large"): "Final answer: 42"}
+        eng, fake = make_engine(hosted, script)
+        events, final = await run(eng, MATH_Q)
+        conf = [e for e in events if e["type"] == "confidence"]
+        res = final["result"]
+        evidence.update(confidence_events=conf, answer=res["answer"], stop=res["stop_reason"],
+                        calls=[(c["kind"], c["tier"], c["sample"], c.get("raised")) for c in fake.sink.calls])
+&gt;       assert res["stop_reason"] != "confident", (
+            f"1 of 3 samples + failed verifier gave confidence {res['confidence']} and stopped")
+E       AssertionError: 1 of 3 samples + failed verifier gave confidence 1.0 and stopped
+E       assert 'confident' != 'confident'
+
+qa\tests\test_f_loop.py:36: AssertionError</failure></testcase><testcase classname="qa.tests.test_f_loop" name="test_F02_failed_samples_rules_policy" time="0.198"><failure message="AssertionError: assert 'confident' != 'confident'">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...led_samples_rules_0\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+evidence = {'test': 'qa/tests/test_f_loop.py::test_F02_failed_samples_rules_policy', 'started': '2026-12-05T13:03:46', 'answer': '41', 'stop': 'confident', ...}
+
+    async def test_F02_failed_samples_rules_policy(hosted, evidence) -&gt; None:
+        """Same with the rules policy (split verify mode): unanimous-of-one also skips the verifier."""
+        err = hard_error(429)
+        script = {("pot", "small"): by_sample(POT41, err, err), ("verify", "*"): "P(correct) = 0.1",
+                  ("*", "*"): "Final answer: 42"}
+        eng, fake = make_engine(hosted, script, policy="rules")
+        events, final = await run(eng, MATH_Q)
+        res = final["result"]
+        verifier_calls = fake.sink.count(kind="verify")
+        evidence.update(answer=res["answer"], stop=res["stop_reason"], conf=res["confidence"],
+                        verifier_calls=verifier_calls)
+&gt;       assert res["stop_reason"] != "confident"
+E       AssertionError: assert 'confident' != 'confident'
+
+qa\tests\test_f_loop.py:51: AssertionError</failure></testcase><testcase classname="qa.tests.test_f_loop" name="test_F03_non_provider_exception_at_cheap_rung_fails_whole_query" time="0.121"><failure message="AssertionError: query failed instead of escalating past a malformed provider response&#10;assert False">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param..._provider_exceptio0\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+evidence = {'test': 'qa/tests/test_f_loop.py::test_F03_non_provider_exception_at_cheap_rung_fails_whole_query', 'started': '2026-12-05T13:03:47', 'escaped': "ValueError('Expecting value: line 1 column 1')"}
+
+    async def test_F03_non_provider_exception_at_cheap_rung_fails_whole_query(hosted, evidence) -&gt; None:
+        """A malformed provider body (ValueError) at the small rung should escalate like any other
+        failed call; instead the exception leaves the stream with no final event."""
+        script = {("pot", "small"): ValueError("Expecting value: line 1 column 1"),
+                  ("cot", "large"): "Final answer: 42", ("verify", "*"): "P(correct) = 0.9"}
+        eng, _ = make_engine(hosted, script)
+        try:
+            events, final = await run(eng, MATH_Q)
+            evidence["final"] = final
+            ok = final["type"] == "final" and final["result"]["answer"] == "42"
+        except Exception as exc:
+            evidence["escaped"] = repr(exc)
+            ok = False
+&gt;       assert ok, "query failed instead of escalating past a malformed provider response"
+E       AssertionError: query failed instead of escalating past a malformed provider response
+E       assert False
+
+qa\tests\test_f_loop.py:67: AssertionError</failure></testcase><testcase classname="qa.tests.test_f_loop" name="test_F04_top_tier_error_still_ends_with_final" time="0.179" /><testcase classname="qa.tests.test_f_loop" name="test_F05_latency_budget_overshoot" time="1.382" /><testcase classname="qa.tests.test_f_loop" name="test_F06_worst_case_live_wall_time_bound" time="0.026" /><testcase classname="qa.tests.test_f_loop" name="test_F07_samples_run_sequentially" time="0.551" /><testcase classname="qa.tests.test_f_loop" name="test_F08_verifier_free_text_parsed_as_high_confidence[Step 1: the answer is incorrect.-0.3]" time="0.024"><failure message="AssertionError: 'Step 1: the answer is incorrect.' parsed as P(correct)=1.0&#10;assert (1.0 is not None and 1.0 &lt;= 0.3)">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...ifier_free_text_pa0\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+reply = 'Step 1: the answer is incorrect.', expected_conf_max = 0.3
+evidence = {'test': 'qa/tests/test_f_loop.py::test_F08_verifier_free_text_parsed_as_high_confidence[Step 1: the answer is incorrect.-0.3]', 'started': '2026-12-05T13:03:49', 'reply': 'Step 1: the answer is incorrect.', 'parsed': 1.0}
+
+    @pytest.mark.parametrize(
+        ("reply", "expected_conf_max"),
+        [
+            ("Step 1: the answer is incorrect.", 0.3),
+            ("Incorrect: there is 1 error in the arithmetic.", 0.3),
+            ("No. The correct total is 1 dozen more.", 0.3),
+        ],
+    )
+    async def test_F08_verifier_free_text_parsed_as_high_confidence(hosted, reply, expected_conf_max, evidence) -&gt; None:
+        """The verifier prompt asks for P(correct)=x; when the model replies in prose, the fallback
+        takes the LAST 0/1-looking number anywhere in the text."""
+        from neuroroute.answers import parse_probability
+    
+        p = parse_probability(reply)
+        evidence.update(reply=reply, parsed=p)
+&gt;       assert p is not None and p &lt;= expected_conf_max, f"{reply!r} parsed as P(correct)={p}"
+E       AssertionError: 'Step 1: the answer is incorrect.' parsed as P(correct)=1.0
+E       assert (1.0 is not None and 1.0 &lt;= 0.3)
+
+qa\tests\test_f_loop.py:132: AssertionError</failure></testcase><testcase classname="qa.tests.test_f_loop" name="test_F08_verifier_free_text_parsed_as_high_confidence[Incorrect: there is 1 error in the arithmetic.-0.3]" time="0.021"><failure message="AssertionError: 'Incorrect: there is 1 error in the arithmetic.' parsed as P(correct)=1.0&#10;assert (1.0 is not None and 1.0 &lt;= 0.3)">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...ifier_free_text_pa1\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+reply = 'Incorrect: there is 1 error in the arithmetic.'
+expected_conf_max = 0.3
+evidence = {'test': 'qa/tests/test_f_loop.py::test_F08_verifier_free_text_parsed_as_high_confidence[Incorrect: there is 1 error i...tic.-0.3]', 'started': '2026-12-05T13:03:49', 'reply': 'Incorrect: there is 1 error in the arithmetic.', 'parsed': 1.0}
+
+    @pytest.mark.parametrize(
+        ("reply", "expected_conf_max"),
+        [
+            ("Step 1: the answer is incorrect.", 0.3),
+            ("Incorrect: there is 1 error in the arithmetic.", 0.3),
+            ("No. The correct total is 1 dozen more.", 0.3),
+        ],
+    )
+    async def test_F08_verifier_free_text_parsed_as_high_confidence(hosted, reply, expected_conf_max, evidence) -&gt; None:
+        """The verifier prompt asks for P(correct)=x; when the model replies in prose, the fallback
+        takes the LAST 0/1-looking number anywhere in the text."""
+        from neuroroute.answers import parse_probability
+    
+        p = parse_probability(reply)
+        evidence.update(reply=reply, parsed=p)
+&gt;       assert p is not None and p &lt;= expected_conf_max, f"{reply!r} parsed as P(correct)={p}"
+E       AssertionError: 'Incorrect: there is 1 error in the arithmetic.' parsed as P(correct)=1.0
+E       assert (1.0 is not None and 1.0 &lt;= 0.3)
+
+qa\tests\test_f_loop.py:132: AssertionError</failure></testcase><testcase classname="qa.tests.test_f_loop" name="test_F08_verifier_free_text_parsed_as_high_confidence[No. The correct total is 1 dozen more.-0.3]" time="0.022"><failure message="AssertionError: 'No. The correct total is 1 dozen more.' parsed as P(correct)=1.0&#10;assert (1.0 is not None and 1.0 &lt;= 0.3)">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...ifier_free_text_pa2\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+reply = 'No. The correct total is 1 dozen more.', expected_conf_max = 0.3
+evidence = {'test': 'qa/tests/test_f_loop.py::test_F08_verifier_free_text_parsed_as_high_confidence[No. The correct total is 1 dozen more.-0.3]', 'started': '2026-12-05T13:03:49', 'reply': 'No. The correct total is 1 dozen more.', 'parsed': 1.0}
+
+    @pytest.mark.parametrize(
+        ("reply", "expected_conf_max"),
+        [
+            ("Step 1: the answer is incorrect.", 0.3),
+            ("Incorrect: there is 1 error in the arithmetic.", 0.3),
+            ("No. The correct total is 1 dozen more.", 0.3),
+        ],
+    )
+    async def test_F08_verifier_free_text_parsed_as_high_confidence(hosted, reply, expected_conf_max, evidence) -&gt; None:
+        """The verifier prompt asks for P(correct)=x; when the model replies in prose, the fallback
+        takes the LAST 0/1-looking number anywhere in the text."""
+        from neuroroute.answers import parse_probability
+    
+        p = parse_probability(reply)
+        evidence.update(reply=reply, parsed=p)
+&gt;       assert p is not None and p &lt;= expected_conf_max, f"{reply!r} parsed as P(correct)={p}"
+E       AssertionError: 'No. The correct total is 1 dozen more.' parsed as P(correct)=1.0
+E       assert (1.0 is not None and 1.0 &lt;= 0.3)
+
+qa\tests\test_f_loop.py:132: AssertionError</failure></testcase><testcase classname="qa.tests.test_f_loop" name="test_F09_vision_error_reports_vision_answer" time="0.135"><failure message="AssertionError: failed vision call reported as stop_reason=vision_answer with an empty answer&#10;assert ('vision_answer' != 'vision_answer' or '')">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...ion_error_reports_0\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+evidence = {'test': 'qa/tests/test_f_loop.py::test_F09_vision_error_reports_vision_answer', 'started': '2026-12-05T13:03:49', 'stop': 'vision_answer', 'answer': ''}
+
+    async def test_F09_vision_error_reports_vision_answer(hosted, evidence) -&gt; None:
+        from harness.fake_llm import hard_error as he
+    
+        eng, _ = make_engine(hosted, {("vision", "vision"): he(500)})
+        q = Query(id="v", text="What is this?", image=b"\x89PNG....", image_mime="image/png")
+        events = [e async for e in eng.stream(q)]
+        res = events[-1]["result"]
+        evidence.update(stop=res["stop_reason"], answer=res["answer"])
+&gt;       assert res["stop_reason"] != "vision_answer" or res["answer"], \
+            "failed vision call reported as stop_reason=vision_answer with an empty answer"
+E       AssertionError: failed vision call reported as stop_reason=vision_answer with an empty answer
+E       assert ('vision_answer' != 'vision_answer' or '')
+
+qa\tests\test_f_loop.py:143: AssertionError</failure></testcase><testcase classname="qa.tests.test_f_loop" name="test_F10_multiline_answer_takes_first_line" time="0.108"><failure message="AssertionError: The author is:&#10;assert 'The author is:' == 'Jane Austen'&#10;  &#10;  - Jane Austen&#10;  + The author is:">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...tiline_answer_take0\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+evidence = {'test': 'qa/tests/test_f_loop.py::test_F10_multiline_answer_takes_first_line', 'started': '2026-12-05T13:03:49', 'answer': 'The author is:'}
+
+    async def test_F10_multiline_answer_takes_first_line(hosted, evidence) -&gt; None:
+        eng, _ = make_engine(hosted, {("rag", "large"): "The author is:\nJane Austen"})
+        _, final = await run(eng, "Who wrote Pride and Prejudice?")
+        evidence["answer"] = final["result"]["answer"]
+&gt;       assert final["result"]["answer"] == "Jane Austen", final["result"]["answer"]
+E       AssertionError: The author is:
+E       assert 'The author is:' == 'Jane Austen'
+E         
+E         - Jane Austen
+E         + The author is:
+
+qa\tests\test_f_loop.py:151: AssertionError</failure></testcase><testcase classname="qa.tests.test_g_provider" name="test_G01_malformed_200_body_is_a_provider_error[html_200-resp0]" time="0.567"><failure message="Failed: html_200: JSONDecodeError escaped instead of ProviderError">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...formed_200_body_is0\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+keys = None, sleeps = [], label = 'html_200', resp = &lt;Response [200 OK]&gt;
+evidence = {'test': 'qa/tests/test_g_provider.py::test_G01_malformed_200_body_is_a_provider_error[html_200-resp0]', 'started': '2026-12-05T13:03:49', 'result': 'JSONDecodeError: Expecting value: line 1 column 1 (char 0)'}
+
+    @pytest.mark.parametrize(
+        ("label", "resp"),
+        [
+            ("html_200", raw(200, "&lt;html&gt;502 Bad Gateway&lt;/html&gt;", {"content-type": "text/html"})),
+            ("json_list_200", raw(200, "[]", {"content-type": "application/json"})),
+            ("choices_null_entry", raw(200, '{"choices":[null]}', {"content-type": "application/json"})),
+            ("empty_body_200", raw(200, "")),
+        ],
+    )
+    async def test_G01_malformed_200_body_is_a_provider_error(hosted, keys, sleeps, label, resp, evidence) -&gt; None:
+        """A 200 with a body that is not the expected JSON must surface as ProviderError, the only
+        exception the engine catches to escalate or degrade."""
+        llm = llm_with(hosted, groq_handler=sequence(resp))
+        try:
+&gt;           await llm.complete("large", MSG)
+
+qa\tests\test_g_provider.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\neuroroute\llm\client.py:140: in complete
+    comp, attempts = await self._call_with_retry(spec, req)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neuroroute\llm\client.py:191: in _call_with_retry
+    comp = await provider.complete(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neuroroute\llm\providers.py:143: in complete
+    data = resp.json()
+           ^^^^^^^^^^^
+.venv\Lib\site-packages\httpx\_models.py:832: in json
+    return jsonlib.loads(self.content, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python311\Lib\json\__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python311\Lib\json\decoder.py:337: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;json.decoder.JSONDecoder object at 0x000001E8FF1C97D0&gt;
+s = '&lt;html&gt;502 Bad Gateway&lt;/html&gt;', idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+&gt;           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+C:\Program Files\Python311\Lib\json\decoder.py:355: JSONDecodeError
+
+During handling of the above exception, another exception occurred:
+
+hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...formed_200_body_is0\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+keys = None, sleeps = [], label = 'html_200', resp = &lt;Response [200 OK]&gt;
+evidence = {'test': 'qa/tests/test_g_provider.py::test_G01_malformed_200_body_is_a_provider_error[html_200-resp0]', 'started': '2026-12-05T13:03:49', 'result': 'JSONDecodeError: Expecting value: line 1 column 1 (char 0)'}
+
+    @pytest.mark.parametrize(
+        ("label", "resp"),
+        [
+            ("html_200", raw(200, "&lt;html&gt;502 Bad Gateway&lt;/html&gt;", {"content-type": "text/html"})),
+            ("json_list_200", raw(200, "[]", {"content-type": "application/json"})),
+            ("choices_null_entry", raw(200, '{"choices":[null]}', {"content-type": "application/json"})),
+            ("empty_body_200", raw(200, "")),
+        ],
+    )
+    async def test_G01_malformed_200_body_is_a_provider_error(hosted, keys, sleeps, label, resp, evidence) -&gt; None:
+        """A 200 with a body that is not the expected JSON must surface as ProviderError, the only
+        exception the engine catches to escalate or degrade."""
+        llm = llm_with(hosted, groq_handler=sequence(resp))
+        try:
+            await llm.complete("large", MSG)
+            evidence["result"] = "returned"
+        except ProviderError as exc:
+            evidence["result"] = f"ProviderError: {exc}"
+        except Exception as exc:  # the defect
+            evidence["result"] = f"{type(exc).__name__}: {exc}"
+&gt;           pytest.fail(f"{label}: {type(exc).__name__} escaped instead of ProviderError")
+E           Failed: html_200: JSONDecodeError escaped instead of ProviderError
+
+qa\tests\test_g_provider.py:78: Failed</failure></testcase><testcase classname="qa.tests.test_g_provider" name="test_G01_malformed_200_body_is_a_provider_error[json_list_200-resp1]" time="0.502"><failure message="Failed: json_list_200: AttributeError escaped instead of ProviderError">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...formed_200_body_is1\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+keys = None, sleeps = [], label = 'json_list_200', resp = &lt;Response [200 OK]&gt;
+evidence = {'test': 'qa/tests/test_g_provider.py::test_G01_malformed_200_body_is_a_provider_error[json_list_200-resp1]', 'started': '2026-12-05T13:03:50', 'result': "AttributeError: 'list' object has no attribute 'get'"}
+
+    @pytest.mark.parametrize(
+        ("label", "resp"),
+        [
+            ("html_200", raw(200, "&lt;html&gt;502 Bad Gateway&lt;/html&gt;", {"content-type": "text/html"})),
+            ("json_list_200", raw(200, "[]", {"content-type": "application/json"})),
+            ("choices_null_entry", raw(200, '{"choices":[null]}', {"content-type": "application/json"})),
+            ("empty_body_200", raw(200, "")),
+        ],
+    )
+    async def test_G01_malformed_200_body_is_a_provider_error(hosted, keys, sleeps, label, resp, evidence) -&gt; None:
+        """A 200 with a body that is not the expected JSON must surface as ProviderError, the only
+        exception the engine catches to escalate or degrade."""
+        llm = llm_with(hosted, groq_handler=sequence(resp))
+        try:
+&gt;           await llm.complete("large", MSG)
+
+qa\tests\test_g_provider.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\neuroroute\llm\client.py:140: in complete
+    comp, attempts = await self._call_with_retry(spec, req)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neuroroute\llm\client.py:191: in _call_with_retry
+    comp = await provider.complete(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;neuroroute.llm.providers.GroqProvider object at 0x000001E8BC58A390&gt;
+req = Request(model='openai/gpt-oss-120b', messages=[Message(role='user', content='q')], temperature=0.0, max_tokens=256, seed=42, sample=0, params={'reasoning_effort': 'low'}, image_mime=None, audio_filename=None)
+
+    async def complete(self, req: Request) -&gt; Completion:
+        key = _api_key(self.spec, self.name)
+        body: dict[str, Any] = {
+            "model": req.model,
+            "messages": [m.model_dump() for m in req.messages],
+            "temperature": req.temperature,
+            "max_completion_tokens": req.max_tokens,
+            "seed": req.seed + req.sample,
+        }
+        body.update(req.params)
+        t0 = time.perf_counter()
+        resp = await _send(
+            self.client,
+            self.name,
+            "POST",
+            "/chat/completions",
+            json=body,
+            headers={"Authorization": f"Bearer {key}"},
+        )
+        latency = (time.perf_counter() - t0) * 1000
+        data = resp.json()
+&gt;       choice = (data.get("choices") or [{}])[0]
+                  ^^^^^^^^
+E       AttributeError: 'list' object has no attribute 'get'
+
+src\neuroroute\llm\providers.py:144: AttributeError
+
+During handling of the above exception, another exception occurred:
+
+hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...formed_200_body_is1\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+keys = None, sleeps = [], label = 'json_list_200', resp = &lt;Response [200 OK]&gt;
+evidence = {'test': 'qa/tests/test_g_provider.py::test_G01_malformed_200_body_is_a_provider_error[json_list_200-resp1]', 'started': '2026-12-05T13:03:50', 'result': "AttributeError: 'list' object has no attribute 'get'"}
+
+    @pytest.mark.parametrize(
+        ("label", "resp"),
+        [
+            ("html_200", raw(200, "&lt;html&gt;502 Bad Gateway&lt;/html&gt;", {"content-type": "text/html"})),
+            ("json_list_200", raw(200, "[]", {"content-type": "application/json"})),
+            ("choices_null_entry", raw(200, '{"choices":[null]}', {"content-type": "application/json"})),
+            ("empty_body_200", raw(200, "")),
+        ],
+    )
+    async def test_G01_malformed_200_body_is_a_provider_error(hosted, keys, sleeps, label, resp, evidence) -&gt; None:
+        """A 200 with a body that is not the expected JSON must surface as ProviderError, the only
+        exception the engine catches to escalate or degrade."""
+        llm = llm_with(hosted, groq_handler=sequence(resp))
+        try:
+            await llm.complete("large", MSG)
+            evidence["result"] = "returned"
+        except ProviderError as exc:
+            evidence["result"] = f"ProviderError: {exc}"
+        except Exception as exc:  # the defect
+            evidence["result"] = f"{type(exc).__name__}: {exc}"
+&gt;           pytest.fail(f"{label}: {type(exc).__name__} escaped instead of ProviderError")
+E           Failed: json_list_200: AttributeError escaped instead of ProviderError
+
+qa\tests\test_g_provider.py:78: Failed</failure></testcase><testcase classname="qa.tests.test_g_provider" name="test_G01_malformed_200_body_is_a_provider_error[choices_null_entry-resp2]" time="0.488"><failure message="Failed: choices_null_entry: AttributeError escaped instead of ProviderError">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...formed_200_body_is2\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+keys = None, sleeps = [], label = 'choices_null_entry'
+resp = &lt;Response [200 OK]&gt;
+evidence = {'test': 'qa/tests/test_g_provider.py::test_G01_malformed_200_body_is_a_provider_error[choices_null_entry-resp2]', 'started': '2026-12-05T13:03:50', 'result': "AttributeError: 'NoneType' object has no attribute 'get'"}
+
+    @pytest.mark.parametrize(
+        ("label", "resp"),
+        [
+            ("html_200", raw(200, "&lt;html&gt;502 Bad Gateway&lt;/html&gt;", {"content-type": "text/html"})),
+            ("json_list_200", raw(200, "[]", {"content-type": "application/json"})),
+            ("choices_null_entry", raw(200, '{"choices":[null]}', {"content-type": "application/json"})),
+            ("empty_body_200", raw(200, "")),
+        ],
+    )
+    async def test_G01_malformed_200_body_is_a_provider_error(hosted, keys, sleeps, label, resp, evidence) -&gt; None:
+        """A 200 with a body that is not the expected JSON must surface as ProviderError, the only
+        exception the engine catches to escalate or degrade."""
+        llm = llm_with(hosted, groq_handler=sequence(resp))
+        try:
+&gt;           await llm.complete("large", MSG)
+
+qa\tests\test_g_provider.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\neuroroute\llm\client.py:140: in complete
+    comp, attempts = await self._call_with_retry(spec, req)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neuroroute\llm\client.py:191: in _call_with_retry
+    comp = await provider.complete(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;neuroroute.llm.providers.GroqProvider object at 0x000001E8BC5ECCD0&gt;
+req = Request(model='openai/gpt-oss-120b', messages=[Message(role='user', content='q')], temperature=0.0, max_tokens=256, seed=42, sample=0, params={'reasoning_effort': 'low'}, image_mime=None, audio_filename=None)
+
+    async def complete(self, req: Request) -&gt; Completion:
+        key = _api_key(self.spec, self.name)
+        body: dict[str, Any] = {
+            "model": req.model,
+            "messages": [m.model_dump() for m in req.messages],
+            "temperature": req.temperature,
+            "max_completion_tokens": req.max_tokens,
+            "seed": req.seed + req.sample,
+        }
+        body.update(req.params)
+        t0 = time.perf_counter()
+        resp = await _send(
+            self.client,
+            self.name,
+            "POST",
+            "/chat/completions",
+            json=body,
+            headers={"Authorization": f"Bearer {key}"},
+        )
+        latency = (time.perf_counter() - t0) * 1000
+        data = resp.json()
+        choice = (data.get("choices") or [{}])[0]
+&gt;       text = ((choice.get("message") or {}).get("content") or "").strip()
+                 ^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'get'
+
+src\neuroroute\llm\providers.py:145: AttributeError
+
+During handling of the above exception, another exception occurred:
+
+hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...formed_200_body_is2\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+keys = None, sleeps = [], label = 'choices_null_entry'
+resp = &lt;Response [200 OK]&gt;
+evidence = {'test': 'qa/tests/test_g_provider.py::test_G01_malformed_200_body_is_a_provider_error[choices_null_entry-resp2]', 'started': '2026-12-05T13:03:50', 'result': "AttributeError: 'NoneType' object has no attribute 'get'"}
+
+    @pytest.mark.parametrize(
+        ("label", "resp"),
+        [
+            ("html_200", raw(200, "&lt;html&gt;502 Bad Gateway&lt;/html&gt;", {"content-type": "text/html"})),
+            ("json_list_200", raw(200, "[]", {"content-type": "application/json"})),
+            ("choices_null_entry", raw(200, '{"choices":[null]}', {"content-type": "application/json"})),
+            ("empty_body_200", raw(200, "")),
+        ],
+    )
+    async def test_G01_malformed_200_body_is_a_provider_error(hosted, keys, sleeps, label, resp, evidence) -&gt; None:
+        """A 200 with a body that is not the expected JSON must surface as ProviderError, the only
+        exception the engine catches to escalate or degrade."""
+        llm = llm_with(hosted, groq_handler=sequence(resp))
+        try:
+            await llm.complete("large", MSG)
+            evidence["result"] = "returned"
+        except ProviderError as exc:
+            evidence["result"] = f"ProviderError: {exc}"
+        except Exception as exc:  # the defect
+            evidence["result"] = f"{type(exc).__name__}: {exc}"
+&gt;           pytest.fail(f"{label}: {type(exc).__name__} escaped instead of ProviderError")
+E           Failed: choices_null_entry: AttributeError escaped instead of ProviderError
+
+qa\tests\test_g_provider.py:78: Failed</failure></testcase><testcase classname="qa.tests.test_g_provider" name="test_G01_malformed_200_body_is_a_provider_error[empty_body_200-resp3]" time="0.553"><failure message="Failed: empty_body_200: JSONDecodeError escaped instead of ProviderError">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...formed_200_body_is3\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+keys = None, sleeps = [], label = 'empty_body_200', resp = &lt;Response [200 OK]&gt;
+evidence = {'test': 'qa/tests/test_g_provider.py::test_G01_malformed_200_body_is_a_provider_error[empty_body_200-resp3]', 'started': '2026-12-05T13:03:51', 'result': 'JSONDecodeError: Expecting value: line 1 column 1 (char 0)'}
+
+    @pytest.mark.parametrize(
+        ("label", "resp"),
+        [
+            ("html_200", raw(200, "&lt;html&gt;502 Bad Gateway&lt;/html&gt;", {"content-type": "text/html"})),
+            ("json_list_200", raw(200, "[]", {"content-type": "application/json"})),
+            ("choices_null_entry", raw(200, '{"choices":[null]}', {"content-type": "application/json"})),
+            ("empty_body_200", raw(200, "")),
+        ],
+    )
+    async def test_G01_malformed_200_body_is_a_provider_error(hosted, keys, sleeps, label, resp, evidence) -&gt; None:
+        """A 200 with a body that is not the expected JSON must surface as ProviderError, the only
+        exception the engine catches to escalate or degrade."""
+        llm = llm_with(hosted, groq_handler=sequence(resp))
+        try:
+&gt;           await llm.complete("large", MSG)
+
+qa\tests\test_g_provider.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\neuroroute\llm\client.py:140: in complete
+    comp, attempts = await self._call_with_retry(spec, req)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neuroroute\llm\client.py:191: in _call_with_retry
+    comp = await provider.complete(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neuroroute\llm\providers.py:143: in complete
+    data = resp.json()
+           ^^^^^^^^^^^
+.venv\Lib\site-packages\httpx\_models.py:832: in json
+    return jsonlib.loads(self.content, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python311\Lib\json\__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Program Files\Python311\Lib\json\decoder.py:337: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;json.decoder.JSONDecoder object at 0x000001E8FF1C97D0&gt;, s = '', idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+&gt;           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+C:\Program Files\Python311\Lib\json\decoder.py:355: JSONDecodeError
+
+During handling of the above exception, another exception occurred:
+
+hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...formed_200_body_is3\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+keys = None, sleeps = [], label = 'empty_body_200', resp = &lt;Response [200 OK]&gt;
+evidence = {'test': 'qa/tests/test_g_provider.py::test_G01_malformed_200_body_is_a_provider_error[empty_body_200-resp3]', 'started': '2026-12-05T13:03:51', 'result': 'JSONDecodeError: Expecting value: line 1 column 1 (char 0)'}
+
+    @pytest.mark.parametrize(
+        ("label", "resp"),
+        [
+            ("html_200", raw(200, "&lt;html&gt;502 Bad Gateway&lt;/html&gt;", {"content-type": "text/html"})),
+            ("json_list_200", raw(200, "[]", {"content-type": "application/json"})),
+            ("choices_null_entry", raw(200, '{"choices":[null]}', {"content-type": "application/json"})),
+            ("empty_body_200", raw(200, "")),
+        ],
+    )
+    async def test_G01_malformed_200_body_is_a_provider_error(hosted, keys, sleeps, label, resp, evidence) -&gt; None:
+        """A 200 with a body that is not the expected JSON must surface as ProviderError, the only
+        exception the engine catches to escalate or degrade."""
+        llm = llm_with(hosted, groq_handler=sequence(resp))
+        try:
+            await llm.complete("large", MSG)
+            evidence["result"] = "returned"
+        except ProviderError as exc:
+            evidence["result"] = f"ProviderError: {exc}"
+        except Exception as exc:  # the defect
+            evidence["result"] = f"{type(exc).__name__}: {exc}"
+&gt;           pytest.fail(f"{label}: {type(exc).__name__} escaped instead of ProviderError")
+E           Failed: empty_body_200: JSONDecodeError escaped instead of ProviderError
+
+qa\tests\test_g_provider.py:78: Failed</failure></testcase><testcase classname="qa.tests.test_g_provider" name="test_G02_gemini_null_text_part" time="0.504"><failure message="Failed: TypeError escaped instead of ProviderError">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...ini_null_text_part0\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+keys = None, sleeps = []
+evidence = {'test': 'qa/tests/test_g_provider.py::test_G02_gemini_null_text_part', 'started': '2026-12-05T13:03:52', 'escaped': "TypeError('sequence item 0: expected str instance, NoneType found')"}
+
+    async def test_G02_gemini_null_text_part(hosted, keys, sleeps, evidence) -&gt; None:
+        resp = raw(200, '{"candidates":[{"content":{"parts":[{"text":null}]}}]}',
+                   {"content-type": "application/json"})
+        llm = llm_with(hosted, gemini_handler=sequence(resp))
+        try:
+&gt;           c = await llm.complete("small", MSG)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+qa\tests\test_g_provider.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\neuroroute\llm\client.py:140: in complete
+    comp, attempts = await self._call_with_retry(spec, req)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neuroroute\llm\client.py:191: in _call_with_retry
+    comp = await provider.complete(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;neuroroute.llm.providers.GeminiProvider object at 0x000001E8BC320110&gt;
+req = Request(model='gemini-3.5-flash-lite', messages=[Message(role='user', content='q')], temperature=0.0, max_tokens=256, ...0, params={'generationConfig': {'thinkingConfig': {'thinkingLevel': 'minimal'}}}, image_mime=None, audio_filename=None)
+
+    async def complete(self, req: Request) -&gt; Completion:
+        key = _api_key(self.spec, self.name)
+        system = "\n".join(m.content for m in req.messages if m.role == "system")
+        contents: list[dict[str, Any]] = []
+        for m in req.messages:
+            if m.role == "system":
+                continue
+            role = "model" if m.role == "assistant" else "user"
+            contents.append({"role": role, "parts": [{"text": m.content}]})
+        if req.image and contents:
+            contents[-1]["parts"].append(
+                {
+                    "inline_data": {
+                        "mime_type": req.image_mime or "image/png",
+                        "data": base64.b64encode(req.image).decode("ascii"),
+                    }
+                }
+            )
+        gen: dict[str, Any] = {
+            "temperature": req.temperature,
+            "maxOutputTokens": req.max_tokens,
+            "seed": req.seed + req.sample,
+        }
+        # Thinking controls differ by model generation (2.x: thinkingBudget, 3.x: thinkingLevel),
+        # so they come from the tier's params in configs/default.yaml, not from code.
+        gen.update(req.params.get("generationConfig", {}))
+        body: dict[str, Any] = {"contents": contents, "generationConfig": gen}
+        if system:
+            body["systemInstruction"] = {"parts": [{"text": system}]}
+        t0 = time.perf_counter()
+        resp = await _send(
+            self.client,
+            self.name,
+            "POST",
+            f"/models/{req.model}:generateContent",
+            json=body,
+            headers={"x-goog-api-key": key},
+        )
+        latency = (time.perf_counter() - t0) * 1000
+        data = resp.json()
+        cand = (data.get("candidates") or [{}])[0]
+        parts = (cand.get("content") or {}).get("parts") or []
+&gt;       text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: sequence item 0: expected str instance, NoneType found
+
+src\neuroroute\llm\providers.py:253: TypeError
+
+During handling of the above exception, another exception occurred:
+
+hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...ini_null_text_part0\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+keys = None, sleeps = []
+evidence = {'test': 'qa/tests/test_g_provider.py::test_G02_gemini_null_text_part', 'started': '2026-12-05T13:03:52', 'escaped': "TypeError('sequence item 0: expected str instance, NoneType found')"}
+
+    async def test_G02_gemini_null_text_part(hosted, keys, sleeps, evidence) -&gt; None:
+        resp = raw(200, '{"candidates":[{"content":{"parts":[{"text":null}]}}]}',
+                   {"content-type": "application/json"})
+        llm = llm_with(hosted, gemini_handler=sequence(resp))
+        try:
+            c = await llm.complete("small", MSG)
+            evidence["text"] = c.text
+        except ProviderError as exc:
+            evidence["error"] = str(exc)
+        except Exception as exc:
+            evidence["escaped"] = repr(exc)
+&gt;           pytest.fail(f"{type(exc).__name__} escaped instead of ProviderError")
+E           Failed: TypeError escaped instead of ProviderError
+
+qa\tests\test_g_provider.py:92: Failed</failure></testcase><testcase classname="qa.tests.test_g_provider" name="test_G03_retry_after_values[nan]" time="0.560"><failure message="AssertionError: [nan]&#10;assert False&#10; +  where False = all(&lt;generator object test_G03_retry_after_values.&lt;locals&gt;.&lt;genexpr&gt; at 0x000001E8BA6D9D20&gt;)">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...ry_after_values_na0\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+keys = None, sleeps = [nan], value = 'nan'
+evidence = {'test': 'qa/tests/test_g_provider.py::test_G03_retry_after_values[nan]', 'started': '2026-12-05T13:03:52', 'value': 'nan', 'sleeps': [nan], ...}
+
+    @pytest.mark.parametrize("value", ["nan", "-5", "inf", "Wed, 21 Oct 2026 07:28:00 GMT", "1e9"])
+    async def test_G03_retry_after_values(hosted, keys, sleeps, value, evidence) -&gt; None:
+        llm = llm_with(hosted, groq_handler=sequence(raw(429, "slow down", {"retry-after": value}),
+                                                     groq_ok("ok")))
+        outcome = "?"
+        try:
+            c = await llm.complete("large", MSG)
+            outcome = f"ok after {c.attempts} attempts"
+        except ProviderError as exc:
+            outcome = f"ProviderError: {str(exc)[:80]}"
+        except Exception as exc:
+            outcome = f"ESCAPED {type(exc).__name__}: {exc}"
+        evidence.update(value=value, sleeps=sleeps, outcome=outcome)
+        assert not outcome.startswith("ESCAPED"), outcome
+&gt;       assert all(isinstance(s, float) and math.isfinite(s) and 0 &lt;= s &lt;= 12.5 for s in sleeps), sleeps
+E       AssertionError: [nan]
+E       assert False
+E        +  where False = all(&lt;generator object test_G03_retry_after_values.&lt;locals&gt;.&lt;genexpr&gt; at 0x000001E8BA6D9D20&gt;)
+
+qa\tests\test_g_provider.py:109: AssertionError</failure></testcase><testcase classname="qa.tests.test_g_provider" name="test_G03_retry_after_values[-5]" time="0.490"><failure message="AssertionError: [-6.1907299497679364]&#10;assert False&#10; +  where False = all(&lt;generator object test_G03_retry_after_values.&lt;locals&gt;.&lt;genexpr&gt; at 0x000001E8BA29C2E0&gt;)">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...ry_after_values__50\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+keys = None, sleeps = [-6.1907299497679364], value = '-5'
+evidence = {'test': 'qa/tests/test_g_provider.py::test_G03_retry_after_values[-5]', 'started': '2026-12-05T13:03:53', 'value': '-5', 'sleeps': [-6.1907299497679364], ...}
+
+    @pytest.mark.parametrize("value", ["nan", "-5", "inf", "Wed, 21 Oct 2026 07:28:00 GMT", "1e9"])
+    async def test_G03_retry_after_values(hosted, keys, sleeps, value, evidence) -&gt; None:
+        llm = llm_with(hosted, groq_handler=sequence(raw(429, "slow down", {"retry-after": value}),
+                                                     groq_ok("ok")))
+        outcome = "?"
+        try:
+            c = await llm.complete("large", MSG)
+            outcome = f"ok after {c.attempts} attempts"
+        except ProviderError as exc:
+            outcome = f"ProviderError: {str(exc)[:80]}"
+        except Exception as exc:
+            outcome = f"ESCAPED {type(exc).__name__}: {exc}"
+        evidence.update(value=value, sleeps=sleeps, outcome=outcome)
+        assert not outcome.startswith("ESCAPED"), outcome
+&gt;       assert all(isinstance(s, float) and math.isfinite(s) and 0 &lt;= s &lt;= 12.5 for s in sleeps), sleeps
+E       AssertionError: [-6.1907299497679364]
+E       assert False
+E        +  where False = all(&lt;generator object test_G03_retry_after_values.&lt;locals&gt;.&lt;genexpr&gt; at 0x000001E8BA29C2E0&gt;)
+
+qa\tests\test_g_provider.py:109: AssertionError</failure></testcase><testcase classname="qa.tests.test_g_provider" name="test_G03_retry_after_values[inf]" time="0.486" /><testcase classname="qa.tests.test_g_provider" name="test_G03_retry_after_values[Wed, 21 Oct 2026 07:28:00 GMT]" time="0.437" /><testcase classname="qa.tests.test_g_provider" name="test_G03_retry_after_values[1e9]" time="0.544" /><testcase classname="qa.tests.test_g_provider" name="test_G04_retries_are_capped_for_the_live_server" time="0.476" /><testcase classname="qa.tests.test_g_provider" name="test_G05_grown_retry_with_single_attempt" time="0.522"><failure message="Failed: AssertionError escaped">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...wn_retry_with_sing0\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+keys = None, sleeps = []
+evidence = {'test': 'qa/tests/test_g_provider.py::test_G05_grown_retry_with_single_attempt', 'started': '2026-12-05T13:03:55', 'result': 'AssertionError'}
+
+    async def test_G05_grown_retry_with_single_attempt(hosted, keys, sleeps, evidence) -&gt; None:
+        """Reasoning model spends the budget (empty text, finish_reason=length) with
+        retry.max_attempts=1: the client must raise ProviderError or return, never AssertionError."""
+        hosted.retry.max_attempts = 1
+        llm = llm_with(hosted, groq_handler=sequence(groq_ok("", finish="length")))
+        try:
+&gt;           c = await llm.complete("large", MSG)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+qa\tests\test_g_provider.py:127: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\neuroroute\llm\client.py:140: in complete
+    comp, attempts = await self._call_with_retry(spec, req)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;neuroroute.llm.client.LLMClient object at 0x000001E8BB84F7D0&gt;
+spec = TierSpec(provider='groq', model='openai/gpt-oss-120b', params={'reasoning_effort': 'low'}, fallback=None)
+req = Request(model='openai/gpt-oss-120b', messages=[Message(role='user', content='q')], temperature=0.0, max_tokens=512, seed=42, sample=0, params={'reasoning_effort': 'low'}, image_mime=None, audio_filename=None)
+
+    async def _call_with_retry(self, spec: TierSpec, req: Request) -&gt; tuple[Completion, int]:
+        key = cache_key(spec.provider, req)
+        cached = self.cache.get(key)
+        if cached is not None:
+            return cached, 0
+        if self.offline:
+            raise ProviderError(
+                f"cache miss for {spec.model} in offline mode", retryable=False, status=None
+            )
+    
+        provider = self.provider(spec.provider)
+        retry = self.settings.retry
+        last: ProviderError | None = None
+        grown = False
+        for attempt in range(1, retry.max_attempts + 1):
+            try:
+                async with self._sem(spec.provider):
+                    wait = self._not_before.get(req.model, 0.0) - time.monotonic()
+                    if wait &gt; 0:
+                        await asyncio.sleep(wait)
+                    comp = await provider.complete(req)
+                    self.calls_made += 1
+                    self._pace(req.model, comp)
+            except ProviderError as exc:
+                last = exc
+                if not exc.retryable:
+                    raise
+                delay = exc.retry_after_s or min(
+                    retry.max_delay_s, retry.base_delay_s * 2 ** (attempt - 1)
+                )
+                if delay &gt; retry.max_delay_s:
+                    # e.g. a daily quota: waiting will not help within this run.
+                    raise
+                delay += random.uniform(0, 0.25 * delay)
+                log.info("%s retry %d in %.1fs: %s", spec.provider, attempt, delay, exc)
+                await asyncio.sleep(delay)
+                continue
+    
+            if not comp.text and comp.finish_reason == "length" and not grown:
+                # Reasoning models can spend the whole budget thinking. Give them one larger try.
+                grown = True
+                req = req.model_copy(update={"max_tokens": req.max_tokens * 2})
+                continue
+            if comp.text:
+                self.cache.put(key, comp)
+            return comp, attempt
+&gt;       assert last is not None
+               ^^^^^^^^^^^^^^^^
+E       AssertionError
+
+src\neuroroute\llm\client.py:217: AssertionError
+
+During handling of the above exception, another exception occurred:
+
+hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...wn_retry_with_sing0\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+keys = None, sleeps = []
+evidence = {'test': 'qa/tests/test_g_provider.py::test_G05_grown_retry_with_single_attempt', 'started': '2026-12-05T13:03:55', 'result': 'AssertionError'}
+
+    async def test_G05_grown_retry_with_single_attempt(hosted, keys, sleeps, evidence) -&gt; None:
+        """Reasoning model spends the budget (empty text, finish_reason=length) with
+        retry.max_attempts=1: the client must raise ProviderError or return, never AssertionError."""
+        hosted.retry.max_attempts = 1
+        llm = llm_with(hosted, groq_handler=sequence(groq_ok("", finish="length")))
+        try:
+            c = await llm.complete("large", MSG)
+            evidence["result"] = f"returned {c.text!r}"
+        except ProviderError as exc:
+            evidence["result"] = f"ProviderError {exc}"
+        except BaseException as exc:
+            evidence["result"] = f"{type(exc).__name__}"
+&gt;           pytest.fail(f"{type(exc).__name__} escaped")
+E           Failed: AssertionError escaped
+
+qa\tests\test_g_provider.py:133: Failed</failure></testcase><testcase classname="qa.tests.test_g_provider" name="test_G06_grown_retry_on_last_attempt_is_never_sent" time="0.458"><failure message="AssertionError: ProviderError groq HTTP 429: rl after 3 requests&#10;assert False&#10; +  where False = &lt;built-in method startswith of str object at 0x000001E8BBB38260&gt;('returned')&#10; +    where &lt;built-in method startswith of str object at 0x000001E8BBB38260&gt; = 'ProviderError groq HTTP 429: rl after 3 requests'.startswith">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...wn_retry_on_last_a0\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+keys = None, sleeps = [2.3682232167404957, 4.70739813405803]
+evidence = {'test': 'qa/tests/test_g_provider.py::test_G06_grown_retry_on_last_attempt_is_never_sent', 'started': '2026-12-05T13:03:56', 'result': 'ProviderError groq HTTP 429: rl after 3 requests'}
+
+    async def test_G06_grown_retry_on_last_attempt_is_never_sent(hosted, keys, sleeps, evidence) -&gt; None:
+        """429, 429, then empty/length on attempt 3: the doubled-token retry is set up but the loop
+        ends, and the caller gets the stale 429 instead of the model's actual outcome."""
+        log: list[httpx.Request] = []
+        llm = llm_with(hosted, groq_handler=sequence(raw(429, "rl"), raw(429, "rl"),
+                                                     groq_ok("", finish="length"), groq_ok("42")), log=log)
+        try:
+            c = await llm.complete("large", MSG)
+            evidence["result"] = f"returned {c.text!r} after {len(log)} requests"
+        except ProviderError as exc:
+            evidence["result"] = f"ProviderError {exc} after {len(log)} requests"
+&gt;       assert evidence["result"].startswith("returned"), evidence["result"]
+E       AssertionError: ProviderError groq HTTP 429: rl after 3 requests
+E       assert False
+E        +  where False = &lt;built-in method startswith of str object at 0x000001E8BBB38260&gt;('returned')
+E        +    where &lt;built-in method startswith of str object at 0x000001E8BBB38260&gt; = 'ProviderError groq HTTP 429: rl after 3 requests'.startswith
+
+qa\tests\test_g_provider.py:147: AssertionError</failure></testcase><testcase classname="qa.tests.test_g_provider" name="test_G07_wrong_shape_cache_entry_is_a_miss" time="0.291"><failure message="Failed: ValidationError from a wrong-shape cache entry">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...ng_shape_cache_ent0\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+keys = None, sleeps = []
+evidence = {'test': 'qa/tests/test_g_provider.py::test_G07_wrong_shape_cache_entry_is_a_miss', 'started': '2026-12-05T13:03:56', ...idation errors for Completion\ntext\n  Field required [type=missing, input_value={'unexpected': True}, input_type=dic"}
+
+    async def test_G07_wrong_shape_cache_entry_is_a_miss(hosted, keys, sleeps, evidence) -&gt; None:
+        """A cache file holding valid JSON of the wrong shape (e.g. from an older version) must be
+        treated as a miss like a torn write, not raise on every later identical question."""
+        cache = DiskCache(hosted.path("cache_dir"), True)
+        groq = GroqProvider(hosted.providers["groq"])
+        install(groq, sequence(groq_ok("fresh")))
+        llm = LLMClient(hosted, {"groq": groq}, cache)
+        from neuroroute.llm.base import Message, Request
+    
+        spec = hosted.tier("large")
+        req = Request(model=spec.model, messages=[Message(role="user", content="q")], temperature=0.0,
+                      max_tokens=hosted.generation.answer_max_tokens, seed=hosted.seed, sample=0,
+                      params=dict(spec.params))
+        path = cache._path(cache_key("groq", req))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('{"unexpected": true}', encoding="utf-8")
+        try:
+&gt;           c = await llm.complete("large", MSG)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+qa\tests\test_g_provider.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\neuroroute\llm\client.py:140: in complete
+    comp, attempts = await self._call_with_retry(spec, req)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\neuroroute\llm\client.py:173: in _call_with_retry
+    cached = self.cache.get(key)
+             ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;neuroroute.llm.cache.DiskCache object at 0x000001E8BA698C90&gt;
+key = 'ab5855a41cecbc7e26da1d6435d2799fd113a217cf03727fca3d1a8bc053f402'
+
+    def get(self, key: str) -&gt; Completion | None:
+        if not self.enabled:
+            return None
+        path = self._path(key)
+        try:
+            data = orjson.loads(path.read_bytes())
+        except FileNotFoundError:
+            self.misses += 1
+            return None
+        except orjson.JSONDecodeError:
+            # A torn write from a crashed run: treat as a miss and let it be rewritten.
+            self.misses += 1
+            return None
+        self.hits += 1
+&gt;       comp = Completion(**data)
+               ^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 3 validation errors for Completion
+E       text
+E         Field required [type=missing, input_value={'unexpected': True}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.14/v/missing
+E       model
+E         Field required [type=missing, input_value={'unexpected': True}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.14/v/missing
+E       provider
+E         Field required [type=missing, input_value={'unexpected': True}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.14/v/missing
+
+src\neuroroute\llm\cache.py:61: ValidationError
+
+During handling of the above exception, another exception occurred:
+
+hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...ng_shape_cache_ent0\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+keys = None, sleeps = []
+evidence = {'test': 'qa/tests/test_g_provider.py::test_G07_wrong_shape_cache_entry_is_a_miss', 'started': '2026-12-05T13:03:56', ...idation errors for Completion\ntext\n  Field required [type=missing, input_value={'unexpected': True}, input_type=dic"}
+
+    async def test_G07_wrong_shape_cache_entry_is_a_miss(hosted, keys, sleeps, evidence) -&gt; None:
+        """A cache file holding valid JSON of the wrong shape (e.g. from an older version) must be
+        treated as a miss like a torn write, not raise on every later identical question."""
+        cache = DiskCache(hosted.path("cache_dir"), True)
+        groq = GroqProvider(hosted.providers["groq"])
+        install(groq, sequence(groq_ok("fresh")))
+        llm = LLMClient(hosted, {"groq": groq}, cache)
+        from neuroroute.llm.base import Message, Request
+    
+        spec = hosted.tier("large")
+        req = Request(model=spec.model, messages=[Message(role="user", content="q")], temperature=0.0,
+                      max_tokens=hosted.generation.answer_max_tokens, seed=hosted.seed, sample=0,
+                      params=dict(spec.params))
+        path = cache._path(cache_key("groq", req))
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('{"unexpected": true}', encoding="utf-8")
+        try:
+            c = await llm.complete("large", MSG)
+            evidence["result"] = c.text
+        except Exception as exc:
+            evidence["result"] = f"{type(exc).__name__}: {str(exc)[:120]}"
+&gt;           pytest.fail(f"{type(exc).__name__} from a wrong-shape cache entry")
+E           Failed: ValidationError from a wrong-shape cache entry
+
+qa\tests\test_g_provider.py:171: Failed</failure></testcase><testcase classname="qa.tests.test_g_provider" name="test_G08_provider_error_bodies_are_streamed_to_clients" time="0.668"><failure message="AssertionError: provider error body (organisation id) streamed to the client&#10;assert 'org_01QADUMMYORG' not in &quot;[{'type': '...arge:rag'}}]&quot;&#10;  &#10;  'org_01QADUMMYORG' is contained here:&#10;[+3 more lines; full report in element text]">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...vider_error_bodies0\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+keys = None, sleeps = []
+evidence = {'test': 'qa/tests/test_g_provider.py::test_G08_provider_error_bodies_are_streamed_to_clients', 'started': '2026-12-05... `openai/gpt-oss-120b` in organization `org_01QADUMMYORG` service tier `on_demand` on tokens per day'], 'leaked': True}
+
+    async def test_G08_provider_error_bodies_are_streamed_to_clients(hosted, keys, sleeps, evidence) -&gt; None:
+        """A real Groq 429 body (organisation id, quota details) through the real provider and
+        engine: the step 'error' streamed to the client must not carry the body."""
+        from harness.build import tiny_bm25, FakeWiki
+        from neuroroute.core.types import Query
+        from neuroroute.engine import Engine
+        from neuroroute.estimator import Estimator
+        from neuroroute.planner import TunedPolicy
+    
+        body = ("Rate limit reached for model `openai/gpt-oss-120b` in organization "
+                "`org_01QADUMMYORG` service tier `on_demand` on tokens per day")
+        llm = llm_with(hosted, groq_handler=sequence(raw(429, body, {"retry-after": "600"})))
+        eng = Engine(hosted, llm, Estimator.from_dir(hosted.path("models_dir")), TunedPolicy("tuned"),
+                     bm25=tiny_bm25(), wiki=FakeWiki())
+        events = [e async for e in eng.stream(Query(id="g8", text="What is the capital of Australia?"))]
+        text = str(events)
+        errors = [s.get("error") for s in events[-1]["result"]["steps"] if s.get("error")]
+        evidence.update(errors=errors, leaked="org_01QADUMMYORG" in text)
+&gt;       assert "org_01QADUMMYORG" not in text, "provider error body (organisation id) streamed to the client"
+E       AssertionError: provider error body (organisation id) streamed to the client
+E       assert 'org_01QADUMMYORG' not in "[{'type': '...arge:rag'}}]"
+E         
+E         'org_01QADUMMYORG' is contained here:
+E         ?                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    ...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+qa\tests\test_g_provider.py:192: AssertionError</failure></testcase><testcase classname="qa.tests.test_g_provider" name="test_G09_fallback_used_for_verifier_only" time="0.514" /><testcase classname="qa.tests.test_g_provider" name="test_G10_completion_model_reports_cost_on_cache_hit" time="0.022" /><testcase classname="qa.tests.test_g_provider" name="test_G11_rate_limit_from_sample_reported" time="0.181" /><testcase classname="qa.tests.test_hj_live" name="test_H01_disconnect_releases_slot_and_stops_work" time="5.231" /><testcase classname="qa.tests.test_hj_live" name="test_H02_every_stream_ends_with_final_or_error" time="0.856"><failure message="AssertionError: streams without start..final: [{'text': 'What is sqrt(-4)?', 'status': 200, 'last': 'error', 'first': 'start'}]&#10;assert not [{'text': 'What is sqrt(-4)?', 'status': 200, 'last': 'error', 'first': 'start'}]">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...ry_stream_ends_wit0\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+evidence = {'test': 'qa/tests/test_hj_live.py::test_H02_every_stream_ends_with_final_or_error', 'started': '2026-12-05T13:04:03',... 'first': 'start'}, {'text': 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx', 'status': 200, 'last': 'final', 'first': 'start'}, ...]}
+
+    def test_H02_every_stream_ends_with_final_or_error(hosted, evidence) -&gt; None:
+        hosted.server.rate_per_minute = 1000
+        texts = [FACT_Q, MATH_Q, "What is 17 times 23?", "In which country was the founder of Alpha Band born?",
+                 "日本の首都はどこですか？", "x" * 1000, "‮\u0000odd﻿", "What is sqrt(-4)?"]
+        script = {("pot", "*"): POT42, ("verify", "*"): "P(correct) = 0.9", ("*", "*"): "Canberra"}
+        app, _ = make_app(hosted, script)
+        out = []
+        with serve(app) as base, httpx.Client(base_url=base, timeout=30) as c:
+            for t in texts:
+                r = c.post("/api/ask", data={"text": t})
+                ev = events_of(r.text) if r.status_code == 200 else []
+                out.append({"text": t[:30], "status": r.status_code,
+                            "last": ev[-1]["type"] if ev else None,
+                            "first": ev[0]["type"] if ev else None})
+        evidence["streams"] = out
+        bad = [o for o in out if o["status"] == 200 and (o["first"] != "start" or o["last"] != "final")]
+&gt;       assert not bad, f"streams without start..final: {bad}"
+E       AssertionError: streams without start..final: [{'text': 'What is sqrt(-4)?', 'status': 200, 'last': 'error', 'first': 'start'}]
+E       assert not [{'text': 'What is sqrt(-4)?', 'status': 200, 'last': 'error', 'first': 'start'}]
+
+qa\tests\test_hj_live.py:65: AssertionError</failure></testcase><testcase classname="qa.tests.test_hj_live" name="test_H03_concurrency_cap_holds" time="2.230" /><testcase classname="qa.tests.test_hj_live" name="test_J01_load_against_fake[1]" time="0.859" /><testcase classname="qa.tests.test_hj_live" name="test_J01_load_against_fake[10]" time="1.687" /><testcase classname="qa.tests.test_hj_live" name="test_J01_load_against_fake[50]" time="6.943" /><testcase classname="qa.tests.test_hj_live" name="test_J02_soak_memory" time="57.965" /><testcase classname="qa.tests.test_i_retrieval_state" name="test_I01_retry_after_is_unbounded_while_holding_the_global_lock" time="0.266"><failure message="AssertionError: waits 3600.0 s inside the global Wikipedia lock&#10;assert 3600.0 &lt;= 10&#10; +  where 3600.0 = max([3600.0])">tmp_path = WindowsPath('C:/Users/ayush/AppData/Local/Temp/pytest-of-ayush/pytest-50/test_I01_retry_after_is_unboun0')
+wsleeps = [3600.0]
+evidence = {'test': 'qa/tests/test_i_retrieval_state.py::test_I01_retry_after_is_unbounded_while_holding_the_global_lock', 'started': '2026-12-05T13:05:14', 'requested_sleeps': [3600.0], 'passages': 1}
+
+    async def test_I01_retry_after_is_unbounded_while_holding_the_global_lock(tmp_path, wsleeps, evidence) -&gt; None:
+        w = retriever(tmp_path, sequence(raw(429, "slow", {"retry-after": "3600"}),
+                                         wiki_ok([("Canberra", "Canberra is the capital.")])))
+        passages, hit, _ = await w.search("capital of australia")
+        evidence.update(requested_sleeps=wsleeps, passages=len(passages))
+&gt;       assert max(wsleeps) &lt;= 10, f"waits {max(wsleeps)} s inside the global Wikipedia lock"
+E       AssertionError: waits 3600.0 s inside the global Wikipedia lock
+E       assert 3600.0 &lt;= 10
+E        +  where 3600.0 = max([3600.0])
+
+qa\tests\test_i_retrieval_state.py:41: AssertionError</failure></testcase><testcase classname="qa.tests.test_i_retrieval_state" name="test_I02_corrupt_cache_entry_poisons_the_query" time="0.247"><failure message="Failed: a torn wiki cache file makes this question fail forever">tmp_path = WindowsPath('C:/Users/ayush/AppData/Local/Temp/pytest-of-ayush/pytest-50/test_I02_corrupt_cache_entry_p0')
+evidence = {'test': 'qa/tests/test_i_retrieval_state.py::test_I02_corrupt_cache_entry_poisons_the_query', 'started': '2026-12-05T13:05:14', 'result': 'JSONDecodeError: unexpected end of data: line 1 column 30 (char 29)'}
+
+    async def test_I02_corrupt_cache_entry_poisons_the_query(tmp_path, evidence) -&gt; None:
+        w = retriever(tmp_path, sequence(wiki_ok([("Canberra", "Canberra is the capital.")])))
+        p = w._cache_path("capital of australia", 3)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(b'{"passages": [{"title": "Canb')  # torn write (the write is not atomic)
+        try:
+&gt;           passages, hit, _ = await w.search("capital of australia")
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+qa\tests\test_i_retrieval_state.py:50: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;neuroroute.retrieve.wiki.WikiRetriever object at 0x000001E8BC5BC9D0&gt;
+query = 'capital of australia', k = 3
+
+    async def search(self, query: str, k: int = 3) -&gt; tuple[list[Passage], bool, float]:
+        """Return (passages, cache_hit, fetch_ms). On a cache hit, fetch_ms is the latency that
+        was measured when the page was first fetched (0.0 for entries cached before that was
+        recorded)."""
+        path = self._cache_path(query, k)
+        if path.exists():
+&gt;           data = orjson.loads(path.read_bytes())
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           orjson.JSONDecodeError: unexpected end of data: line 1 column 30 (char 29)
+
+src\neuroroute\retrieve\wiki.py:43: JSONDecodeError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = WindowsPath('C:/Users/ayush/AppData/Local/Temp/pytest-of-ayush/pytest-50/test_I02_corrupt_cache_entry_p0')
+evidence = {'test': 'qa/tests/test_i_retrieval_state.py::test_I02_corrupt_cache_entry_poisons_the_query', 'started': '2026-12-05T13:05:14', 'result': 'JSONDecodeError: unexpected end of data: line 1 column 30 (char 29)'}
+
+    async def test_I02_corrupt_cache_entry_poisons_the_query(tmp_path, evidence) -&gt; None:
+        w = retriever(tmp_path, sequence(wiki_ok([("Canberra", "Canberra is the capital.")])))
+        p = w._cache_path("capital of australia", 3)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(b'{"passages": [{"title": "Canb')  # torn write (the write is not atomic)
+        try:
+            passages, hit, _ = await w.search("capital of australia")
+            evidence["result"] = f"{len(passages)} passages, hit={hit}"
+        except Exception as exc:
+            evidence["result"] = f"{type(exc).__name__}: {exc}"
+&gt;           pytest.fail("a torn wiki cache file makes this question fail forever")
+E           Failed: a torn wiki cache file makes this question fail forever
+
+qa\tests\test_i_retrieval_state.py:54: Failed</failure></testcase><testcase classname="qa.tests.test_i_retrieval_state" name="test_I03_empty_result_is_cached_forever" time="0.254"><failure message="AssertionError: an empty Wikipedia answer is cached and served from then on&#10;assert 0 == 1&#10; +  where 0 = len([])">tmp_path = WindowsPath('C:/Users/ayush/AppData/Local/Temp/pytest-of-ayush/pytest-50/test_I03_empty_result_is_cache0')
+evidence = {'test': 'qa/tests/test_i_retrieval_state.py::test_I03_empty_result_is_cached_forever', 'started': '2026-12-05T13:05:14', 'first': 0, 'second': 0, ...}
+
+    async def test_I03_empty_result_is_cached_forever(tmp_path, evidence) -&gt; None:
+        log: list[httpx.Request] = []
+        w = WikiRetriever(tmp_path / "wiki")
+        install(w, sequence(wiki_ok([]), wiki_ok([("Canberra", "Canberra is the capital.")])), log)
+        a, _, _ = await w.search("capital of australia")
+        b, hit, _ = await w.search("capital of australia")
+        evidence.update(first=len(a), second=len(b), second_hit=hit, requests=len(log))
+&gt;       assert len(b) == 1, "an empty Wikipedia answer is cached and served from then on"
+E       AssertionError: an empty Wikipedia answer is cached and served from then on
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+qa\tests\test_i_retrieval_state.py:64: AssertionError</failure></testcase><testcase classname="qa.tests.test_i_retrieval_state" name="test_I04_non_numeric_retry_after" time="0.294"><failure message="AssertionError: ValueError: could not convert string to float: 'Wed, 21 Oct 2026 07:28:00 GMT'&#10;assert False&#10; +  where False = &lt;built-in method endswith of str object at 0x000001E8BEA3EF30&gt;('passages')&#10; +    where &lt;built-in method endswith of str object at 0x000001E8BEA3EF30&gt; = &quot;ValueError: could not convert string to float: 'Wed, 21 Oct 2026 07:28:00 GMT'&quot;.endswith">tmp_path = WindowsPath('C:/Users/ayush/AppData/Local/Temp/pytest-of-ayush/pytest-50/test_I04_non_numeric_retry_aft0')
+wsleeps = []
+evidence = {'test': 'qa/tests/test_i_retrieval_state.py::test_I04_non_numeric_retry_after', 'started': '2026-12-05T13:05:15', 'result': "ValueError: could not convert string to float: 'Wed, 21 Oct 2026 07:28:00 GMT'"}
+
+    async def test_I04_non_numeric_retry_after(tmp_path, wsleeps, evidence) -&gt; None:
+        w = retriever(tmp_path, sequence(raw(503, "x", {"retry-after": "Wed, 21 Oct 2026 07:28:00 GMT"}),
+                                         wiki_ok([("Canberra", "Canberra is the capital.")])))
+        try:
+            passages, _, _ = await w.search("capital of australia")
+            evidence["result"] = f"{len(passages)} passages"
+        except Exception as exc:
+            evidence["result"] = f"{type(exc).__name__}: {exc}"
+&gt;       assert evidence["result"].endswith("passages"), evidence["result"]
+E       AssertionError: ValueError: could not convert string to float: 'Wed, 21 Oct 2026 07:28:00 GMT'
+E       assert False
+E        +  where False = &lt;built-in method endswith of str object at 0x000001E8BEA3EF30&gt;('passages')
+E        +    where &lt;built-in method endswith of str object at 0x000001E8BEA3EF30&gt; = "ValueError: could not convert string to float: 'Wed, 21 Oct 2026 07:28:00 GMT'".endswith
+
+qa\tests\test_i_retrieval_state.py:75: AssertionError</failure></testcase><testcase classname="qa.tests.test_i_retrieval_state" name="test_I05_lock_serialises_queries_behind_a_slow_fetch" time="1.269" /><testcase classname="qa.tests.test_i_retrieval_state" name="test_I06_injected_passage_reaches_the_model_unfenced" time="0.164" /><testcase classname="qa.tests.test_i_retrieval_state" name="test_I07_no_state_leaks_between_requests" time="0.134" /><testcase classname="qa.tests.test_kmq_server" name="test_Q01_text_length_boundary[999-200]" time="0.152" /><testcase classname="qa.tests.test_kmq_server" name="test_Q01_text_length_boundary[1000-200]" time="0.183" /><testcase classname="qa.tests.test_kmq_server" name="test_Q01_text_length_boundary[1001-413]" time="0.146" /><testcase classname="qa.tests.test_kmq_server" name="test_Q02_text_length_counts_after_strip_and_in_code_points" time="0.174" /><testcase classname="qa.tests.test_kmq_server" name="test_Q03_daily_quota_boundary" time="0.159" /><testcase classname="qa.tests.test_kmq_server" name="test_Q04_per_minute_boundary_and_retry_after" time="0.179" /><testcase classname="qa.tests.test_kmq_server" name="test_Q05_rejections_consume_the_callers_rate_budget" time="0.176"><failure message="AssertionError: quota refusals counted against the caller's rate limit&#10;assert not True&#10; +  where True = any(&lt;generator object test_Q05_rejections_consume_the_callers_rate_budget.&lt;locals&gt;.&lt;genexpr&gt; at 0x000001E8C0C2E5A0&gt;)">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...ections_consume_th0\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+evidence = {'test': 'qa/tests/test_kmq_server.py::test_Q05_rejections_consume_the_callers_rate_budget', 'started': '2026-12-05T13...y live-query budget is us"), (429, "the demo's daily live-query budget is us"), (429, 'too many requests; slow down')]}
+
+    def test_Q05_rejections_consume_the_callers_rate_budget(hosted, evidence) -&gt; None:
+        """After the global quota is spent, every further request is refused, but each refusal
+        also uses one of the caller's per-minute and per-day slots."""
+        c, _ = client(hosted, daily_queries=1, rate_per_minute=3, rate_per_day=60)
+        with c:
+            codes = []
+            for _ in range(4):
+                r = c.post("/api/ask", data={"text": Q})
+                codes.append((r.status_code, r.json().get("error", "")[:40] if r.status_code != 200 else ""))
+        evidence["codes"] = codes
+        reasons = [x[1] for x in codes]
+&gt;       assert not any("too many requests" in r for r in reasons), \
+            "quota refusals counted against the caller's rate limit"
+E       AssertionError: quota refusals counted against the caller's rate limit
+E       assert not True
+E        +  where True = any(&lt;generator object test_Q05_rejections_consume_the_callers_rate_budget.&lt;locals&gt;.&lt;genexpr&gt; at 0x000001E8C0C2E5A0&gt;)
+
+qa\tests\test_kmq_server.py:75: AssertionError</failure></testcase><testcase classname="qa.tests.test_kmq_server" name="test_Q06_failed_query_consumes_quota" time="0.112" /><testcase classname="qa.tests.test_kmq_server" name="test_K01_rate_limiter_memory_is_bounded_under_distinct_addresses" time="14.362"><failure message="AssertionError: 30000 keys kept; cleanup removed nothing&#10;assert 30000 &lt;= 12000&#10; +  where 30000 = len({'10.0.0.0': deque([0.06]), '10.0.0.1': deque([0.12]), '10.0.0.2': deque([0.18]), '10.0.0.3': deque([0.24]), ...})&#10;[+1 more line; full report in element text]">evidence = {'test': 'qa/tests/test_kmq_server.py::test_K01_rate_limiter_memory_is_bounded_under_distinct_addresses', 'started': '2026-12-05T13:05:18', 'keys_tracked': 30000, 'daily_keys': 30000, ...}
+
+    def test_K01_rate_limiter_memory_is_bounded_under_distinct_addresses(evidence) -&gt; None:
+        """30,000 distinct addresses over 30 simulated minutes (one new address every 60 ms): keys
+        idle for over a minute should be forgotten, so at most ~a minute's worth stay tracked."""
+        now = [0.0]
+        rl = RateLimiter(per_minute=6, per_day=60, clock=lambda: now[0])
+        t = time.perf_counter()
+        for i in range(30_000):
+            now[0] += 0.06
+            rl.check(f"10.{i // 65536}.{(i // 256) % 256}.{i % 256}")
+        took = time.perf_counter() - t
+        evidence.update(keys_tracked=len(rl._recent), daily_keys=len(rl._daily), seconds=round(took, 2))
+&gt;       assert len(rl._recent) &lt;= 12_000, f"{len(rl._recent)} keys kept; cleanup removed nothing"
+E       AssertionError: 30000 keys kept; cleanup removed nothing
+E       assert 30000 &lt;= 12000
+E        +  where 30000 = len({'10.0.0.0': deque([0.06]), '10.0.0.1': deque([0.12]), '10.0.0.2': deque([0.18]), '10.0.0.3': deque([0.24]), ...})
+E        +    where {'10.0.0.0': deque([0.06]), '10.0.0.1': deque([0.12]), '10.0.0.2': deque([0.18]), '10.0.0.3': deque([0.24]), ...} = RateLimiter(per_minute=6, per_day=60, clock=&lt;function test_K01_rate_limiter_memory_is_bounded_under_distinct_addresses...7.42': 1, '10.0.117.43': 1, '10.0.117.44': 1, '10.0.117.45': 1, '10.0.117.46': 1, '10.0.117.47': 1}, _day='2026-12-05')._recent
+
+qa\tests\test_kmq_server.py:102: AssertionError</failure></testcase><testcase classname="qa.tests.test_kmq_server" name="test_K02_rate_limiter_cost_per_check_after_10k_keys" time="1.209"><failure message="AssertionError: 390 µs per check: the cleanup scan runs on every request&#10;assert 389.83359999838285 &lt; 200">evidence = {'test': 'qa/tests/test_kmq_server.py::test_K02_rate_limiter_cost_per_check_after_10k_keys', 'started': '2026-12-05T13:05:32', 'us_per_check': 389.8}
+
+    def test_K02_rate_limiter_cost_per_check_after_10k_keys(evidence) -&gt; None:
+        rl = RateLimiter(per_minute=6, per_day=60)
+        for i in range(10_500):
+            rl.check(f"k{i}")
+        t = time.perf_counter()
+        for i in range(2_000):
+            rl.check(f"n{i}")
+        per = (time.perf_counter() - t) / 2_000 * 1e6
+        evidence["us_per_check"] = round(per, 1)
+&gt;       assert per &lt; 200, f"{per:.0f} µs per check: the cleanup scan runs on every request"
+E       AssertionError: 390 µs per check: the cleanup scan runs on every request
+E       assert 389.83359999838285 &lt; 200
+
+qa\tests\test_kmq_server.py:114: AssertionError</failure></testcase><testcase classname="qa.tests.test_kmq_server" name="test_K03_rate_limiter_window_boundary" time="0.003" /><testcase classname="qa.tests.test_kmq_server" name="test_K04_daily_quota_resets_on_utc_day_change" time="0.004" /><testcase classname="qa.tests.test_kmq_server" name="test_K05_security_headers" time="0.208"><failure message="AssertionError: missing security headers: ['x-content-type-options', 'content-security-policy', 'x-frame-options', 'referrer-policy']&#10;assert not ['x-content-type-options', 'content-security-policy', 'x-frame-options', 'referrer-policy']">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...5_security_headers0\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+tmp_path = WindowsPath('C:/Users/ayush/AppData/Local/Temp/pytest-of-ayush/pytest-50/test_K05_security_headers0')
+evidence = {'test': 'qa/tests/test_kmq_server.py::test_K05_security_headers', 'started': '2026-12-05T13:05:33', 'headers': {'cont...:33 GMT', ...}, 'missing': ['x-content-type-options', 'content-security-policy', 'x-frame-options', 'referrer-policy']}
+
+    def test_K05_security_headers(hosted, tmp_path, evidence) -&gt; None:
+        (tmp_path / "index.html").write_text("&lt;html&gt;&lt;body&gt;x&lt;/body&gt;&lt;/html&gt;")
+        app, _ = make_app(hosted, FACT, static_dir=tmp_path)
+        with TestClient(app) as c:
+            r = c.get("/")
+            h = {k.lower(): v for k, v in r.headers.items()}
+        wanted = ["x-content-type-options", "content-security-policy", "x-frame-options",
+                  "referrer-policy"]
+        missing = [w for w in wanted if w not in h and not (w == "x-frame-options" and "frame-ancestors" in h.get("content-security-policy", ""))]
+        evidence.update(headers=h, missing=missing)
+&gt;       assert not missing, f"missing security headers: {missing}"
+E       AssertionError: missing security headers: ['x-content-type-options', 'content-security-policy', 'x-frame-options', 'referrer-policy']
+E       assert not ['x-content-type-options', 'content-security-policy', 'x-frame-options', 'referrer-policy']
+
+qa\tests\test_kmq_server.py:151: AssertionError</failure></testcase><testcase classname="qa.tests.test_kmq_server" name="test_K06_upload_is_fully_received_before_size_check" time="0.345" /><testcase classname="qa.tests.test_kmq_server" name="test_K07_oversized_text_field_rejected_cleanly" time="0.121" /><testcase classname="qa.tests.test_kmq_server" name="test_K08_image_type_is_trusted_from_the_client" time="0.106" /><testcase classname="qa.tests.test_kmq_server" name="test_K09_engine_exception_message_not_leaked" time="0.111" /><testcase classname="qa.tests.test_kmq_server" name="test_M01_error_schema_is_consistent" time="0.135"><failure message="AssertionError: responses not in the {'error': ...} schema: {'get_on_post_route': (405, ['detail']), 'unknown_route': (404, ['detail']), 'image_as_text_field': (422, ['detail'])}&#10;assert not {'get_on_post_route': (405, ['detail']), 'unknown_route': (404, ['detail']), 'image_as_text_field': (422, ['detail'])}">hosted = Settings(seed=42, profile='hosted', profiles={'local': {'small': TierSpec(provider='ollama', model='qwen3:1.7b', param...or_schema_is_consi0\\cache\\llm', data_dir='data', results_dir='results', models_dir='models'), config_hash='9c0460b6')
+evidence = {'test': 'qa/tests/test_kmq_server.py::test_M01_error_schema_is_consistent', 'started': '2026-12-05T13:05:34', 'shapes...error']), 'both_media': (400, ['error']), 'bad_image_type': (415, ['error']), 'bad_audio_type': (415, ['error']), ...}}
+
+    def test_M01_error_schema_is_consistent(hosted, evidence) -&gt; None:
+        c, _ = client(hosted, rate_per_minute=100)
+        with c:
+            cases = {
+                "empty": c.post("/api/ask", data={"text": ""}),
+                "both_media": c.post("/api/ask", data={"text": "x"}, files={
+                    "image": ("a.png", b"x", "image/png"), "audio": ("a.wav", b"x", "audio/wav")}),
+                "bad_image_type": c.post("/api/ask", files={"image": ("a.txt", b"x", "text/plain")}),
+                "bad_audio_type": c.post("/api/ask", files={"audio": ("a.exe", b"x", "audio/wav")}),
+                "get_on_post_route": c.get("/api/ask"),
+                "unknown_route": c.get("/api/nope"),
+                "image_as_text_field": c.post("/api/ask", data={"text": "x", "image": "notafile"}),
+            }
+        shapes = {k: (r.status_code, sorted(r.json().keys()) if r.headers.get("content-type", "").startswith("application/json") else r.text[:40]) for k, r in cases.items()}
+        evidence["shapes"] = shapes
+        bad = {k: v for k, v in shapes.items() if v[1] != ["error"]}
+&gt;       assert not bad, f"responses not in the {{'error': ...}} schema: {bad}"
+E       AssertionError: responses not in the {'error': ...} schema: {'get_on_post_route': (405, ['detail']), 'unknown_route': (404, ['detail']), 'image_as_text_field': (422, ['detail'])}
+E       assert not {'get_on_post_route': (405, ['detail']), 'unknown_route': (404, ['detail']), 'image_as_text_field': (422, ['detail'])}
+
+qa\tests\test_kmq_server.py:212: AssertionError</failure></testcase><testcase classname="qa.tests.test_kmq_server" name="test_M02_docs_endpoints_exposed" time="0.129" /><testcase classname="qa.tests.test_kmq_server" name="test_M03_status_codes_for_media_errors" time="0.249" /><testcase classname="qa.tests.test_l_fuzz" name="test_L01_calculator_raises_only_calcerror" time="5.187" /><testcase classname="qa.tests.test_l_fuzz" name="test_L02_parse_probability_in_unit_interval" time="2.684" /><testcase classname="qa.tests.test_l_fuzz" name="test_L03_answer_extractors_never_raise" time="1.864" /><testcase classname="qa.tests.test_l_fuzz" name="test_L04_estimator_and_planner_on_hostile_text" time="0.135" /><testcase classname="qa.tests.test_l_fuzz" name="test_L05_fuzz_failures_summary" time="0.001" /><testcase classname="qa.tests.test_p3_invariants" name="test_P3_01_trace_invariants[fact_ok-tuned]" time="0.117" /><testcase classname="qa.tests.test_p3_invariants" name="test_P3_01_trace_invariants[fact_ok-tuned-budget]" time="0.090" /><testcase classname="qa.tests.test_p3_invariants" name="test_P3_01_trace_invariants[fact_ok-rules]" time="0.119" /><testcase classname="qa.tests.test_p3_invariants" name="test_P3_01_trace_invariants[math_agree-tuned]" time="0.382" /><testcase classname="qa.tests.test_p3_invariants" name="test_P3_01_trace_invariants[math_agree-tuned-budget]" time="0.351" /><testcase classname="qa.tests.test_p3_invariants" name="test_P3_01_trace_invariants[math_agree-rules]" time="0.337" /><testcase classname="qa.tests.test_p3_invariants" name="test_P3_01_trace_invariants[math_split_escalate-tuned]" time="0.358" /><testcase classname="qa.tests.test_p3_invariants" name="test_P3_01_trace_invariants[math_split_escalate-tuned-budget]" time="0.348" /><testcase classname="qa.tests.test_p3_invariants" name="test_P3_01_trace_invariants[math_split_escalate-rules]" time="0.552" /><testcase classname="qa.tests.test_p3_invariants" name="test_P3_01_trace_invariants[math_retry_then_ok-tuned]" time="0.339" /><testcase classname="qa.tests.test_p3_invariants" name="test_P3_01_trace_invariants[math_retry_then_ok-tuned-budget]" time="0.352" /><testcase classname="qa.tests.test_p3_invariants" name="test_P3_01_trace_invariants[math_retry_then_ok-rules]" time="0.298" /><testcase classname="qa.tests.test_p3_invariants" name="test_P3_01_trace_invariants[multihop-tuned]" time="0.093" /><testcase classname="qa.tests.test_p3_invariants" name="test_P3_01_trace_invariants[multihop-tuned-budget]" time="0.148" /><testcase classname="qa.tests.test_p3_invariants" name="test_P3_01_trace_invariants[multihop-rules]" time="0.109" /><testcase classname="qa.tests.test_p3_invariants" name="test_P3_01_trace_invariants[top_error-tuned]" time="0.132" /><testcase classname="qa.tests.test_p3_invariants" name="test_P3_01_trace_invariants[top_error-tuned-budget]" time="0.159" /><testcase classname="qa.tests.test_p3_invariants" name="test_P3_01_trace_invariants[top_error-rules]" time="0.125" /><testcase classname="qa.tests.test_p3_invariants" name="test_P3_01_trace_invariants[calc-tuned]" time="0.116" /><testcase classname="qa.tests.test_p3_invariants" name="test_P3_01_trace_invariants[calc-tuned-budget]" time="0.115" /><testcase classname="qa.tests.test_p3_invariants" name="test_P3_01_trace_invariants[calc-rules]" time="0.110" /></testsuite></testsuites>

@@ -1,0 +1,8 @@
+{
+  "test": "qa/tests/test_kmq_server.py::test_K01_rate_limiter_memory_is_bounded_under_distinct_addresses",
+  "started": "2026-12-05T13:06:47",
+  "keys_tracked": 30000,
+  "daily_keys": 30000,
+  "seconds": 14.14,
+  "outcome": "failed"
+}

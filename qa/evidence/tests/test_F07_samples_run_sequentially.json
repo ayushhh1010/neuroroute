@@ -1,0 +1,6 @@
+{
+  "test": "qa/tests/test_f_loop.py::test_F07_samples_run_sequentially",
+  "started": "2026-12-05T13:03:48",
+  "max_in_flight": 1,
+  "outcome": "passed"
+}

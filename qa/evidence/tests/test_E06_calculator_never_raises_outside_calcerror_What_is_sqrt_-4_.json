@@ -1,0 +1,6 @@
+{
+  "test": "qa/tests/test_e_tools.py::test_E06_calculator_never_raises_outside_calcerror[What is sqrt(-4)?]",
+  "started": "2026-12-05T13:06:38",
+  "escaped": "ValueError('math domain error')",
+  "outcome": "failed"
+}

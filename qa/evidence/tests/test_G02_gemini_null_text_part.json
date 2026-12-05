@@ -1,0 +1,6 @@
+{
+  "test": "qa/tests/test_g_provider.py::test_G02_gemini_null_text_part",
+  "started": "2026-12-05T13:06:41",
+  "escaped": "TypeError('sequence item 0: expected str instance, NoneType found')",
+  "outcome": "failed"
+}

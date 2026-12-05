@@ -1,0 +1,17 @@
+{
+  "test": "qa/tests/test_p3_invariants.py::test_P3_01_trace_invariants[fact_ok-tuned-budget]",
+  "started": "2026-12-05T13:05:45",
+  "policy": "tuned-budget",
+  "stop": "top_tier",
+  "answer": "Canberra",
+  "problems": [],
+  "calls": [
+    [
+      "rag",
+      "large",
+      0,
+      false
+    ]
+  ],
+  "outcome": "passed"
+}

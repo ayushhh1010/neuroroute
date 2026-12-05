@@ -1,0 +1,35 @@
+{
+  "test": "qa/tests/test_p3_invariants.py::test_P3_01_trace_invariants[math_agree-tuned]",
+  "started": "2026-12-05T13:05:45",
+  "policy": "tuned",
+  "stop": "confident",
+  "answer": "42",
+  "problems": [],
+  "calls": [
+    [
+      "pot",
+      "small",
+      0,
+      false
+    ],
+    [
+      "pot",
+      "small",
+      1,
+      false
+    ],
+    [
+      "pot",
+      "small",
+      2,
+      false
+    ],
+    [
+      "verify",
+      "verifier",
+      0,
+      false
+    ]
+  ],
+  "outcome": "passed"
+}

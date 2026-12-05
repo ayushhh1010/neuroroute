@@ -1,0 +1,6 @@
+{
+  "test": "qa/tests/test_g_provider.py::test_G07_wrong_shape_cache_entry_is_a_miss",
+  "started": "2026-12-05T13:06:44",
+  "result": "ValidationError: 3 validation errors for Completion\ntext\n  Field required [type=missing, input_value={'unexpected': True}, input_type=dic",
+  "outcome": "failed"
+}

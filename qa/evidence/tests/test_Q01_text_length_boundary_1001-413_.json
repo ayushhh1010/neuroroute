@@ -1,0 +1,7 @@
+{
+  "test": "qa/tests/test_kmq_server.py::test_Q01_text_length_boundary[1001-413]",
+  "started": "2026-12-05T13:05:17",
+  "n": 1001,
+  "status": 413,
+  "outcome": "passed"
+}

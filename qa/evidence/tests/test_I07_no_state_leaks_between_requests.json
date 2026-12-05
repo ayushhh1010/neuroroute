@@ -1,0 +1,8 @@
+{
+  "test": "qa/tests/test_i_retrieval_state.py::test_I07_no_state_leaks_between_requests",
+  "started": "2026-12-05T13:05:16",
+  "a": "Canberra",
+  "b": "Paris",
+  "b_steps": 3,
+  "outcome": "passed"
+}

@@ -1,0 +1,81 @@
+{
+  "test": "qa/tests/test_a_smoke.py::test_A08_presets_route_as_their_tooltip_says",
+  "started": "2026-12-05T13:03:39",
+  "rows": [
+    {
+      "label": "Arithmetic",
+      "expect": "Calculator only: exact, no model call",
+      "task": "math",
+      "risk": 0.0,
+      "first_step": {
+        "kind": "tool",
+        "target": "calc",
+        "params": {},
+        "reason": "pure arithmetic"
+      }
+    },
+    {
+      "label": "Easy fact",
+      "expect": "Wikipedia evidence, then the large model: on dev, every cheaper start lost accuracy on facts",
+      "task": "fact",
+      "risk": 0.0,
+      "first_step": {
+        "kind": "retrieve",
+        "target": "wiki",
+        "params": {},
+        "reason": "needs evidence"
+      }
+    },
+    {
+      "label": "Harder fact",
+      "expect": "The classifier may call this fact or multi-hop; either way the large model answers from retrieved evidence",
+      "task": "multihop",
+      "risk": 0.0,
+      "first_step": {
+        "kind": "retrieve",
+        "target": "bm25",
+        "params": {},
+        "reason": "needs evidence"
+      }
+    },
+    {
+      "label": "Multi-hop",
+      "expect": "Two-hop BM25 search over the HotpotQA corpus, then the large model",
+      "task": "multihop",
+      "risk": 0.0,
+      "first_step": {
+        "kind": "retrieve",
+        "target": "bm25",
+        "params": {},
+        "reason": "needs evidence"
+      }
+    },
+    {
+      "label": "Word problem",
+      "expect": "Small model writes Python three times, the sandbox runs it, the verifier checks; a failed check jumps to the large model",
+      "task": "math",
+      "risk": 0.0,
+      "first_step": {
+        "kind": "model",
+        "target": "small",
+        "params": {
+          "mode": "pot"
+        },
+        "reason": "small:pot"
+      }
+    },
+    {
+      "label": "High risk",
+      "expect": "A medical keyword raises the risk score, but facts start on the large model, which has no verifier step",
+      "task": "fact",
+      "risk": 0.5,
+      "first_step": {
+        "kind": "retrieve",
+        "target": "wiki",
+        "params": {},
+        "reason": "needs evidence"
+      }
+    }
+  ],
+  "outcome": "passed"
+}

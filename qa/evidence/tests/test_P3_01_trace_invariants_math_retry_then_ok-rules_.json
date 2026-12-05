@@ -1,0 +1,35 @@
+{
+  "test": "qa/tests/test_p3_invariants.py::test_P3_01_trace_invariants[math_retry_then_ok-rules]",
+  "started": "2026-12-05T13:05:48",
+  "policy": "rules",
+  "stop": "confident",
+  "answer": "42",
+  "problems": [],
+  "calls": [
+    [
+      "pot",
+      "small",
+      0,
+      true
+    ],
+    [
+      "pot",
+      "small",
+      0,
+      false
+    ],
+    [
+      "pot",
+      "small",
+      1,
+      false
+    ],
+    [
+      "pot",
+      "small",
+      2,
+      false
+    ]
+  ],
+  "outcome": "passed"
+}

@@ -1,0 +1,53 @@
+{
+  "test": "qa/tests/test_p3_invariants.py::test_P3_01_trace_invariants[math_split_escalate-rules]",
+  "started": "2026-12-05T13:05:47",
+  "policy": "rules",
+  "stop": "budget_steps",
+  "answer": "",
+  "problems": [],
+  "calls": [
+    [
+      "pot",
+      "small",
+      0,
+      false
+    ],
+    [
+      "pot",
+      "small",
+      1,
+      false
+    ],
+    [
+      "pot",
+      "small",
+      2,
+      false
+    ],
+    [
+      "verify",
+      "verifier",
+      0,
+      false
+    ],
+    [
+      "pot",
+      "medium",
+      0,
+      false
+    ],
+    [
+      "pot",
+      "medium",
+      1,
+      false
+    ],
+    [
+      "pot",
+      "medium",
+      2,
+      false
+    ]
+  ],
+  "outcome": "passed"
+}

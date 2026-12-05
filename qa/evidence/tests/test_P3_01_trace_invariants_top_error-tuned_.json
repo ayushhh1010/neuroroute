@@ -1,0 +1,17 @@
+{
+  "test": "qa/tests/test_p3_invariants.py::test_P3_01_trace_invariants[top_error-tuned]",
+  "started": "2026-12-05T13:05:49",
+  "policy": "tuned",
+  "stop": "top_tier",
+  "answer": "",
+  "problems": [],
+  "calls": [
+    [
+      "rag",
+      "large",
+      0,
+      true
+    ]
+  ],
+  "outcome": "passed"
+}

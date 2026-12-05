@@ -1,0 +1,6 @@
+{
+  "test": "qa/tests/test_kmq_server.py::test_K02_rate_limiter_cost_per_check_after_10k_keys",
+  "started": "2026-12-05T13:07:01",
+  "us_per_check": 338.6,
+  "outcome": "failed"
+}

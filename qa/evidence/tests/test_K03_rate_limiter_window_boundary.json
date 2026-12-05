@@ -1,0 +1,12 @@
+{
+  "test": "qa/tests/test_kmq_server.py::test_K03_rate_limiter_window_boundary",
+  "started": "2026-12-05T13:05:33",
+  "sequence": [
+    true,
+    true,
+    false,
+    true,
+    true
+  ],
+  "outcome": "passed"
+}

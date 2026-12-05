@@ -1,0 +1,119 @@
+{
+  "test": "qa/tests/test_a_smoke.py::test_A06_image_end_to_end",
+  "started": "2026-12-05T13:03:39",
+  "final": {
+    "query_id": "live-3d26fe45c3",
+    "policy": "tuned",
+    "answer": "a red square",
+    "confidence": null,
+    "steps": [
+      {
+        "index": 0,
+        "step": {
+          "kind": "vision",
+          "target": "vision",
+          "params": {},
+          "reason": "image input"
+        },
+        "output": "a red square",
+        "latency_ms": 1.0,
+        "tokens_in": 47,
+        "tokens_out": 3,
+        "cost_usd": 2.16e-05,
+        "cost_proxy_usd": 2.16e-05,
+        "confidence": null,
+        "cache_hit": false,
+        "model": "gemini-3.5-flash-lite",
+        "provider": "fake",
+        "error": null,
+        "detail": {}
+      },
+      {
+        "index": 1,
+        "step": {
+          "kind": "stop",
+          "target": "vision_answer",
+          "params": {},
+          "reason": "vision_answer"
+        },
+        "output": "a red square",
+        "latency_ms": 0.0,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "cost_proxy_usd": 0.0,
+        "confidence": null,
+        "cache_hit": false,
+        "model": null,
+        "provider": null,
+        "error": null,
+        "detail": {}
+      }
+    ],
+    "scores": {
+      "difficulty": 0.3,
+      "needs_retrieval": 0.223,
+      "needs_tool": 0.0078,
+      "risk": 0.0,
+      "modality": "image",
+      "task": "fact",
+      "features": {
+        "n_chars": 13.0,
+        "n_words": 3.0,
+        "n_numbers": 0.0,
+        "n_ops": 0.0,
+        "n_math_words": 0.0,
+        "n_compare": 0.0,
+        "n_capitalized": 0.0,
+        "n_sentences": 1.0,
+        "risk_hits": 0.0,
+        "arithmetic_only": 0.0,
+        "wh_who": 0.0,
+        "wh_what": 1.0,
+        "wh_when": 0.0,
+        "wh_where": 0.0,
+        "wh_which": 0.0,
+        "wh_why": 0.0,
+        "wh_how": 0.0,
+        "p_fact": 0.7692508496720426,
+        "p_multihop": 0.2229952238300508,
+        "p_math": 0.007753926497906648
+      },
+      "latency_ms": 5.203499982599169
+    },
+    "plan": {
+      "steps": [
+        {
+          "kind": "vision",
+          "target": "vision",
+          "params": {},
+          "reason": "image input"
+        }
+      ],
+      "max_cost_usd": 0.01,
+      "max_steps": 8,
+      "max_latency_s": 60.0,
+      "confidence_floor": 1.01,
+      "policy": "tuned",
+      "rationale": "Image input: route to the vision model."
+    },
+    "stop_reason": "vision_answer",
+    "latency_ms": 15.59240004280582,
+    "compute_ms": 1.0,
+    "wall_ms": 15.59240004280582,
+    "load_ms": 0.0,
+    "cost_usd": 2.16e-05,
+    "cost_proxy_usd": 2.16e-05,
+    "tokens_in": 47,
+    "tokens_out": 3,
+    "large_calls": 0,
+    "route": "vision"
+  },
+  "calls": [
+    [
+      "vision",
+      "vision"
+    ]
+  ],
+  "outcome": "passed"
+}

@@ -1,0 +1,7 @@
+
+2 vulnerabilities (1 moderate, 1 high)
+
+To address all issues, run:
+  npm audit fix --force
+esbuild moderate transitive ['esbuild enables any website to send any requests to the development server and read the response'] {'name': 'vite', 'version': '5.4.21', 'isSemVerMajor': False}
+vite high direct ['Websites were able to send any requests to the development server and read the response in vite', 'Vite bypasses server.fs.deny when using ?raw??'] {'name': 'vite', 'version': '5.4.21', 'isSemVerMajor': False}

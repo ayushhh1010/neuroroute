@@ -1,0 +1,160 @@
+{
+  "test": "qa/tests/test_a_smoke.py::test_A04_multihop_end_to_end",
+  "started": "2026-12-05T13:03:39",
+  "final": {
+    "query_id": "live-9f0a73b474",
+    "policy": "tuned",
+    "answer": "Delta Country",
+    "confidence": null,
+    "steps": [
+      {
+        "index": 0,
+        "step": {
+          "kind": "retrieve",
+          "target": "bm25",
+          "params": {},
+          "reason": "needs evidence"
+        },
+        "output": "Alpha Band: Alpha Band was formed by Beta Person in 1990.\nBeta Person: Beta Person was born in Gamma City.\nGamma City: Gamma City is a city in Delta Country.",
+        "latency_ms": 1.8792999908328056,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "cost_proxy_usd": 0.0,
+        "confidence": null,
+        "cache_hit": false,
+        "model": null,
+        "provider": null,
+        "error": null,
+        "detail": {
+          "titles": [
+            "Alpha Band",
+            "Beta Person",
+            "Gamma City"
+          ]
+        }
+      },
+      {
+        "index": 1,
+        "step": {
+          "kind": "model",
+          "target": "large",
+          "params": {
+            "mode": "rag"
+          },
+          "reason": "large:rag+bm25"
+        },
+        "output": "Delta Country",
+        "latency_ms": 1.0,
+        "tokens_in": 123,
+        "tokens_out": 3,
+        "cost_usd": 4.2720000000000004e-05,
+        "cost_proxy_usd": 4.2720000000000004e-05,
+        "confidence": null,
+        "cache_hit": false,
+        "model": "openai/gpt-oss-120b",
+        "provider": "fake",
+        "error": null,
+        "detail": {
+          "load_ms": 0.0,
+          "fallback": false,
+          "raw": "Delta Country"
+        }
+      },
+      {
+        "index": 2,
+        "step": {
+          "kind": "stop",
+          "target": "top_tier",
+          "params": {},
+          "reason": "top_tier"
+        },
+        "output": "Delta Country",
+        "latency_ms": 0.0,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "cost_proxy_usd": 0.0,
+        "confidence": null,
+        "cache_hit": false,
+        "model": null,
+        "provider": null,
+        "error": null,
+        "detail": {}
+      }
+    ],
+    "scores": {
+      "difficulty": 0.6,
+      "needs_retrieval": 0.9949,
+      "needs_tool": 0.0006,
+      "risk": 0.0,
+      "modality": "text",
+      "task": "multihop",
+      "features": {
+        "n_chars": 52.0,
+        "n_words": 10.0,
+        "n_numbers": 0.0,
+        "n_ops": 0.0,
+        "n_math_words": 0.0,
+        "n_compare": 0.0,
+        "n_capitalized": 2.0,
+        "n_sentences": 1.0,
+        "risk_hits": 0.0,
+        "arithmetic_only": 0.0,
+        "wh_who": 0.0,
+        "wh_what": 0.0,
+        "wh_when": 0.0,
+        "wh_where": 0.0,
+        "wh_which": 0.0,
+        "wh_why": 0.0,
+        "wh_how": 0.0,
+        "p_fact": 0.004421425128604425,
+        "p_multihop": 0.9949350530235934,
+        "p_math": 0.0006435218478021898
+      },
+      "latency_ms": 6.636600010097027
+    },
+    "plan": {
+      "steps": [
+        {
+          "kind": "retrieve",
+          "target": "bm25",
+          "params": {},
+          "reason": "needs evidence"
+        },
+        {
+          "kind": "model",
+          "target": "large",
+          "params": {
+            "mode": "rag"
+          },
+          "reason": "large:rag+bm25"
+        }
+      ],
+      "max_cost_usd": 0.01,
+      "max_steps": 8,
+      "max_latency_s": 60.0,
+      "confidence_floor": 1.01,
+      "policy": "tuned",
+      "rationale": "Start at large:rag+bm25 on the multihop ladder (task=multihop (p=0.99), difficulty=0.60)."
+    },
+    "stop_reason": "top_tier",
+    "latency_ms": 12.073000019881874,
+    "compute_ms": 2.8792999908328056,
+    "wall_ms": 12.073000019881874,
+    "load_ms": 0.0,
+    "cost_usd": 4.2720000000000004e-05,
+    "cost_proxy_usd": 4.2720000000000004e-05,
+    "tokens_in": 123,
+    "tokens_out": 3,
+    "large_calls": 1,
+    "route": "bm25>large:rag"
+  },
+  "calls": [
+    [
+      "rag",
+      "large"
+    ]
+  ],
+  "outcome": "passed"
+}

@@ -1,0 +1,6 @@
+{
+  "test": "qa/tests/test_g_provider.py::test_G06_grown_retry_on_last_attempt_is_never_sent",
+  "started": "2026-12-05T13:06:43",
+  "result": "ProviderError groq HTTP 429: rl after 3 requests",
+  "outcome": "failed"
+}

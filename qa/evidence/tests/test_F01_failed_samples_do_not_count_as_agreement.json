@@ -1,0 +1,48 @@
+{
+  "test": "qa/tests/test_f_loop.py::test_F01_failed_samples_do_not_count_as_agreement",
+  "started": "2026-12-05T13:06:38",
+  "confidence_events": [
+    {
+      "type": "confidence",
+      "value": 1.0,
+      "self_consistency": 1.0,
+      "verifier": null,
+      "decision": "policy verifies every answer of this task"
+    }
+  ],
+  "answer": "41",
+  "stop": "confident",
+  "calls": [
+    [
+      "pot",
+      "small",
+      0,
+      null
+    ],
+    [
+      "pot",
+      "small",
+      1,
+      "ProviderError('fake HTTP 429')"
+    ],
+    [
+      "pot",
+      "small",
+      2,
+      "ProviderError('fake HTTP 429')"
+    ],
+    [
+      "verify",
+      "verifier",
+      0,
+      "ProviderError('fake HTTP 429')"
+    ],
+    [
+      "verify",
+      "verifier",
+      0,
+      "ProviderError('fake HTTP 429')"
+    ]
+  ],
+  "outcome": "failed"
+}

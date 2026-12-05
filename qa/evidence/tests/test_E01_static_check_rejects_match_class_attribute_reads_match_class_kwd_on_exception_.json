@@ -1,0 +1,9 @@
+{
+  "test": "qa/tests/test_e_tools.py::test_E01_static_check_rejects_match_class_attribute_reads[match_class_kwd_on_exception]",
+  "started": "2026-12-05T13:06:34",
+  "code": "\nO = int.mro()[-1]\ntry:\n    1 / 0\nexcept ZeroDivisionError as e:\n    match e:\n        case O(__traceback__=tb):\n            match tb:\n                case O(tb_frame=f):\n                    print(\"FRAME reached\", f.f_lineno)\n",
+  "ok": true,
+  "stdout": "FRAME reached 10",
+  "error": "",
+  "outcome": "failed"
+}

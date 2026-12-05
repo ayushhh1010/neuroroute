@@ -1,0 +1,7 @@
+{
+  "test": "qa/tests/test_g_provider.py::test_G09_fallback_used_for_verifier_only",
+  "started": "2026-12-05T13:03:57",
+  "fallback": true,
+  "model": "gemini-3.5-flash-lite",
+  "outcome": "passed"
+}

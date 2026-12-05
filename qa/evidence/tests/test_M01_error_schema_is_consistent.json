@@ -1,0 +1,49 @@
+{
+  "test": "qa/tests/test_kmq_server.py::test_M01_error_schema_is_consistent",
+  "started": "2026-12-05T13:07:02",
+  "shapes": {
+    "empty": [
+      400,
+      [
+        "error"
+      ]
+    ],
+    "both_media": [
+      400,
+      [
+        "error"
+      ]
+    ],
+    "bad_image_type": [
+      415,
+      [
+        "error"
+      ]
+    ],
+    "bad_audio_type": [
+      415,
+      [
+        "error"
+      ]
+    ],
+    "get_on_post_route": [
+      405,
+      [
+        "detail"
+      ]
+    ],
+    "unknown_route": [
+      404,
+      [
+        "detail"
+      ]
+    ],
+    "image_as_text_field": [
+      422,
+      [
+        "detail"
+      ]
+    ]
+  },
+  "outcome": "failed"
+}

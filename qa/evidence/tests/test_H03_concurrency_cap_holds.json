@@ -1,0 +1,20 @@
+{
+  "test": "qa/tests/test_hj_live.py::test_H03_concurrency_cap_holds",
+  "started": "2026-12-05T13:04:04",
+  "codes": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+  ],
+  "max_in_flight": 4,
+  "outcome": "passed"
+}

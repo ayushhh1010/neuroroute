@@ -1,0 +1,8 @@
+{
+  "test": "qa/tests/test_a_smoke.py::test_A00_network_guard_blocks_real_hosts",
+  "started": "2026-12-05T13:03:38",
+  "blocked": [
+    "dns api.groq.com"
+  ],
+  "outcome": "passed"
+}

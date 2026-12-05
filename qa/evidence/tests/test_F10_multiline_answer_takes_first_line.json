@@ -1,0 +1,6 @@
+{
+  "test": "qa/tests/test_f_loop.py::test_F10_multiline_answer_takes_first_line",
+  "started": "2026-12-05T13:06:39",
+  "answer": "The author is:",
+  "outcome": "failed"
+}

@@ -1,0 +1,14 @@
+{
+  "test": "qa/tests/test_hj_live.py::test_J01_load_against_fake[1]",
+  "started": "2026-12-05T13:04:06",
+  "concurrency": 1,
+  "requests": 4,
+  "codes": {
+    "200": 4
+  },
+  "wall_s": 0.29,
+  "rps": 13.6,
+  "p50_ms": 206,
+  "p95_ms": 242,
+  "outcome": "passed"
+}

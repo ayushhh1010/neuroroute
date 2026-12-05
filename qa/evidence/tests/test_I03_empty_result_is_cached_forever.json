@@ -1,0 +1,9 @@
+{
+  "test": "qa/tests/test_i_retrieval_state.py::test_I03_empty_result_is_cached_forever",
+  "started": "2026-12-05T13:06:46",
+  "first": 0,
+  "second": 0,
+  "second_hit": true,
+  "requests": 1,
+  "outcome": "failed"
+}

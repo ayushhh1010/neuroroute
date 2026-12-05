@@ -1,0 +1,9 @@
+{
+  "test": "qa/tests/test_e_tools.py::test_E01_static_check_rejects_match_class_attribute_reads[match_class_kwd_globals]",
+  "started": "2026-12-05T13:06:34",
+  "code": "\nimport fractions\nO = int.mro()[-1]\nmatch fractions.Fraction.limit_denominator:\n    case O(__globals__=g):\n        os = g[\"__builtins__\"][\"__import__\"](\"os\")\n        print(\"ESCAPED\", os.getcwd())\n",
+  "ok": true,
+  "stdout": "ESCAPED C:\\Users\\ayush\\AppData\\Local\\Temp\\nr_sbx_rrap59w8",
+  "error": "",
+  "outcome": "failed"
+}

@@ -1,0 +1,10 @@
+{
+  "test": "qa/tests/test_kmq_server.py::test_M02_docs_endpoints_exposed",
+  "started": "2026-12-05T13:05:34",
+  "codes": {
+    "/docs": 200,
+    "/redoc": 200,
+    "/openapi.json": 200
+  },
+  "outcome": "passed"
+}

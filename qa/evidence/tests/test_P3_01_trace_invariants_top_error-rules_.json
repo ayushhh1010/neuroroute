@@ -1,0 +1,29 @@
+{
+  "test": "qa/tests/test_p3_invariants.py::test_P3_01_trace_invariants[top_error-rules]",
+  "started": "2026-12-05T13:05:49",
+  "policy": "rules",
+  "stop": "confident",
+  "answer": "unknown",
+  "problems": [],
+  "calls": [
+    [
+      "closed",
+      "small",
+      0,
+      false
+    ],
+    [
+      "closed",
+      "small",
+      1,
+      false
+    ],
+    [
+      "closed",
+      "small",
+      2,
+      false
+    ]
+  ],
+  "outcome": "passed"
+}

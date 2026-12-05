@@ -1,0 +1,17 @@
+{
+  "test": "qa/tests/test_p3_invariants.py::test_P3_01_trace_invariants[multihop-tuned]",
+  "started": "2026-12-05T13:05:48",
+  "policy": "tuned",
+  "stop": "top_tier",
+  "answer": "Delta Country",
+  "problems": [],
+  "calls": [
+    [
+      "rag",
+      "large",
+      0,
+      false
+    ]
+  ],
+  "outcome": "passed"
+}

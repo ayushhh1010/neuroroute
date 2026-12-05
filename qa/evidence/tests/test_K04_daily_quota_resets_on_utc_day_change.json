@@ -1,0 +1,10 @@
+{
+  "test": "qa/tests/test_kmq_server.py::test_K04_daily_quota_resets_on_utc_day_change",
+  "started": "2026-12-05T13:05:33",
+  "first_day": [
+    true,
+    false
+  ],
+  "next_day": true,
+  "outcome": "passed"
+}

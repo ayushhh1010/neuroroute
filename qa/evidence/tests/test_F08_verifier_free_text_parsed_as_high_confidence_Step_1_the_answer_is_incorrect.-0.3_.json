@@ -1,0 +1,7 @@
+{
+  "test": "qa/tests/test_f_loop.py::test_F08_verifier_free_text_parsed_as_high_confidence[Step 1: the answer is incorrect.-0.3]",
+  "started": "2026-12-05T13:06:39",
+  "reply": "Step 1: the answer is incorrect.",
+  "parsed": 1.0,
+  "outcome": "failed"
+}

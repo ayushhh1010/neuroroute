@@ -1,0 +1,7 @@
+{
+  "test": "qa/tests/test_f_loop.py::test_F09_vision_error_reports_vision_answer",
+  "started": "2026-12-05T13:06:39",
+  "stop": "vision_answer",
+  "answer": "",
+  "outcome": "failed"
+}

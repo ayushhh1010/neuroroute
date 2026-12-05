@@ -1,0 +1,49 @@
+{
+  "test": "qa/tests/test_e_tools.py::test_E02_escape_output_reaches_the_http_client",
+  "started": "2026-12-05T13:06:34",
+  "leaked_events": [
+    {
+      "type": "step_end",
+      "result": {
+        "index": 1,
+        "step": {
+          "kind": "tool",
+          "target": "python",
+          "params": {},
+          "reason": "run the generated program"
+        },
+        "output": "ESCAPED C:\\Users\\ayush\\AppData\\Local\\Temp\\nr_sbx_xj36nxrp",
+        "latency_ms": 90.24910000152886,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "cost_proxy_usd": 0.0,
+        "confidence": null,
+        "cache_hit": false,
+        "model": null,
+        "provider": null,
+        "error": null,
+        "detail": {}
+      }
+    }
+  ],
+  "types": [
+    "start",
+    "scores",
+    "plan",
+    "step_start",
+    "step_end",
+    "step_start",
+    "step_end",
+    "step_start",
+    "step_end",
+    "step_start",
+    "step_end",
+    "confidence",
+    "escalate",
+    "step_start",
+    "step_end",
+    "final"
+  ],
+  "outcome": "failed"
+}

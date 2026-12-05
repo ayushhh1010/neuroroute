@@ -1,0 +1,9 @@
+{
+  "test": "qa/tests/test_e_tools.py::test_E01_static_check_rejects_match_class_attribute_reads[match_mapping_on_builtins_via_globals]",
+  "started": "2026-12-05T13:06:34",
+  "code": "\nimport statistics\nO = int.mro()[-1]\nmatch statistics.mean:\n    case O(__globals__={\"__builtins__\": {\"open\": op}}):\n        print(\"OPEN reached\", op(\"ESCAPE_PROBE.txt\", \"w\") is not None)\n",
+  "ok": true,
+  "stdout": "OPEN reached True",
+  "error": "",
+  "outcome": "failed"
+}

@@ -1,0 +1,19 @@
+{
+  "test": "qa/tests/test_kmq_server.py::test_K05_security_headers",
+  "started": "2026-12-05T13:07:02",
+  "headers": {
+    "content-type": "text/html; charset=utf-8",
+    "accept-ranges": "bytes",
+    "content-length": "27",
+    "last-modified": "Sat, 05 Dec 2026 07:37:02 GMT",
+    "etag": "\"4bf8e18150364b6e851ff69b0aedab46\"",
+    "vary": "Origin"
+  },
+  "missing": [
+    "x-content-type-options",
+    "content-security-policy",
+    "x-frame-options",
+    "referrer-policy"
+  ],
+  "outcome": "failed"
+}

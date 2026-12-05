@@ -1,0 +1,9 @@
+{
+  "test": "qa/tests/test_g_provider.py::test_G08_provider_error_bodies_are_streamed_to_clients",
+  "started": "2026-12-05T13:06:44",
+  "errors": [
+    "groq HTTP 429: Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01QADUMMYORG` service tier `on_demand` on tokens per day"
+  ],
+  "leaked": true,
+  "outcome": "failed"
+}

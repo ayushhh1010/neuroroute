@@ -1,0 +1,12 @@
+[patched P1 run 1] exit=0 :: P1 False  rejected: Match is not allowed 
+[patched P2 run 1] exit=0 :: P2 timed_out True secs 2.0 parent_maxrss_MB 19 
+[patched P3 run 1] exit=0 :: P3 ok False stdout  err MemoryError parent alive 
+[patched P4 run 1] exit=0 :: P4 ok True 3629768  
+[patched P1 run 2] exit=0 :: P1 False  rejected: Match is not allowed 
+[patched P2 run 2] exit=0 :: P2 timed_out True secs 2.0 parent_maxrss_MB 19 
+[patched P3 run 2] exit=0 :: P3 ok False stdout  err MemoryError parent alive 
+[patched P4 run 2] exit=0 :: P4 ok True 3629768  
+[patched P1 run 3] exit=0 :: P1 False  rejected: Match is not allowed 
+[patched P2 run 3] exit=0 :: P2 timed_out True secs 2.0 parent_maxrss_MB 19 
+[patched P3 run 3] exit=0 :: P3 ok False stdout  err MemoryError parent alive 
+[patched P4 run 3] exit=0 :: P4 ok True 3629768  

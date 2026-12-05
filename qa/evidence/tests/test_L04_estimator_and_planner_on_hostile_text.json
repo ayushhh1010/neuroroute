@@ -1,0 +1,17 @@
+{
+  "test": "qa/tests/test_l_fuzz.py::test_L04_estimator_and_planner_on_hostile_text",
+  "started": "2026-12-05T13:05:45",
+  "ms": {
+    "digits_ops": 5.2,
+    "spaces_digits": 3.7,
+    "sqrt_chain": 5.0,
+    "nested_parens": 3.8,
+    "percent_storm": 5.2,
+    "unicode_mix": 6.2,
+    "words_ops": 4.5,
+    "rtl_zero_width": 5.2,
+    "newlines": 2.4,
+    "comma_digits": 5.0
+  },
+  "outcome": "passed"
+}

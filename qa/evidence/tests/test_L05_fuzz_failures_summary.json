@@ -1,0 +1,6 @@
+{
+  "test": "qa/tests/test_l_fuzz.py::test_L05_fuzz_failures_summary",
+  "started": "2026-12-05T13:05:45",
+  "failures": {},
+  "outcome": "passed"
+}

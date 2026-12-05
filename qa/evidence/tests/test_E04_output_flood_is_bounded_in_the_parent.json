@@ -1,0 +1,8 @@
+{
+  "test": "qa/tests/test_e_tools.py::test_E04_output_flood_is_bounded_in_the_parent",
+  "started": "2026-12-05T13:06:35",
+  "wall_s": 2.49,
+  "parent_peak_mb": 558.2,
+  "timed_out": true,
+  "outcome": "failed"
+}

@@ -1,0 +1,183 @@
+{
+  "test": "qa/tests/test_a_smoke.py::test_A07_audio_end_to_end",
+  "started": "2026-12-05T13:03:39",
+  "final": {
+    "query_id": "live-115cb1925d",
+    "policy": "tuned",
+    "answer": "Canberra",
+    "confidence": null,
+    "steps": [
+      {
+        "index": 0,
+        "step": {
+          "kind": "transcribe",
+          "target": "audio",
+          "params": {},
+          "reason": "audio input"
+        },
+        "output": "What is the capital of Australia?",
+        "latency_ms": 1.0,
+        "tokens_in": 1,
+        "tokens_out": 8,
+        "cost_usd": 1.1111111111111112e-05,
+        "cost_proxy_usd": 1.1111111111111112e-05,
+        "confidence": null,
+        "cache_hit": false,
+        "model": "whisper-large-v3-turbo",
+        "provider": "fake",
+        "error": null,
+        "detail": {}
+      },
+      {
+        "index": 1,
+        "step": {
+          "kind": "retrieve",
+          "target": "wiki",
+          "params": {},
+          "reason": "needs evidence"
+        },
+        "output": "Canberra: Canberra is the capital city of Australia.",
+        "latency_ms": 0.011300027836114168,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "cost_proxy_usd": 0.0,
+        "confidence": null,
+        "cache_hit": false,
+        "model": null,
+        "provider": null,
+        "error": null,
+        "detail": {
+          "titles": [
+            "Canberra"
+          ]
+        }
+      },
+      {
+        "index": 2,
+        "step": {
+          "kind": "model",
+          "target": "large",
+          "params": {
+            "mode": "rag"
+          },
+          "reason": "large:rag+wiki"
+        },
+        "output": "Canberra",
+        "latency_ms": 1.0,
+        "tokens_in": 90,
+        "tokens_out": 2,
+        "cost_usd": 3.112000000000001e-05,
+        "cost_proxy_usd": 3.112000000000001e-05,
+        "confidence": null,
+        "cache_hit": false,
+        "model": "openai/gpt-oss-120b",
+        "provider": "fake",
+        "error": null,
+        "detail": {
+          "load_ms": 0.0,
+          "fallback": false,
+          "raw": "Canberra"
+        }
+      },
+      {
+        "index": 3,
+        "step": {
+          "kind": "stop",
+          "target": "top_tier",
+          "params": {},
+          "reason": "top_tier"
+        },
+        "output": "Canberra",
+        "latency_ms": 0.0,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "cost_proxy_usd": 0.0,
+        "confidence": null,
+        "cache_hit": false,
+        "model": null,
+        "provider": null,
+        "error": null,
+        "detail": {}
+      }
+    ],
+    "scores": {
+      "difficulty": 0.3,
+      "needs_retrieval": 0.4762,
+      "needs_tool": 0.0088,
+      "risk": 0.0,
+      "modality": "text",
+      "task": "fact",
+      "features": {
+        "n_chars": 33.0,
+        "n_words": 6.0,
+        "n_numbers": 0.0,
+        "n_ops": 0.0,
+        "n_math_words": 0.0,
+        "n_compare": 0.0,
+        "n_capitalized": 1.0,
+        "n_sentences": 1.0,
+        "risk_hits": 0.0,
+        "arithmetic_only": 0.0,
+        "wh_who": 0.0,
+        "wh_what": 1.0,
+        "wh_when": 0.0,
+        "wh_where": 0.0,
+        "wh_which": 0.0,
+        "wh_why": 0.0,
+        "wh_how": 0.0,
+        "p_fact": 0.5150932907327411,
+        "p_multihop": 0.4761500474355984,
+        "p_math": 0.00875666183166047
+      },
+      "latency_ms": 2.6609000051394105
+    },
+    "plan": {
+      "steps": [
+        {
+          "kind": "retrieve",
+          "target": "wiki",
+          "params": {},
+          "reason": "needs evidence"
+        },
+        {
+          "kind": "model",
+          "target": "large",
+          "params": {
+            "mode": "rag"
+          },
+          "reason": "large:rag+wiki"
+        }
+      ],
+      "max_cost_usd": 0.01,
+      "max_steps": 8,
+      "max_latency_s": 60.0,
+      "confidence_floor": 1.01,
+      "policy": "tuned",
+      "rationale": "Start at large:rag+wiki on the fact ladder (task=fact (p=0.52), difficulty=0.30)."
+    },
+    "stop_reason": "top_tier",
+    "latency_ms": 7.594000024255365,
+    "compute_ms": 2.011300027836114,
+    "wall_ms": 7.594000024255365,
+    "load_ms": 0.0,
+    "cost_usd": 4.223111111111112e-05,
+    "cost_proxy_usd": 4.223111111111112e-05,
+    "tokens_in": 91,
+    "tokens_out": 10,
+    "large_calls": 1,
+    "route": "transcribe>wiki>large:rag"
+  },
+  "calls": [
+    [
+      "audio",
+      "audio"
+    ],
+    [
+      "rag",
+      "large"
+    ]
+  ],
+  "outcome": "passed"
+}

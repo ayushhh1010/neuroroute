@@ -1,0 +1,6 @@
+{
+  "test": "qa/tests/test_g_provider.py::test_G01_malformed_200_body_is_a_provider_error[choices_null_entry-resp2]",
+  "started": "2026-12-05T13:06:40",
+  "result": "AttributeError: 'NoneType' object has no attribute 'get'",
+  "outcome": "failed"
+}

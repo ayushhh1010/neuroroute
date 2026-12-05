@@ -1,0 +1,9 @@
+{
+  "test": "qa/tests/test_g_provider.py::test_G03_retry_after_values[nan]",
+  "started": "2026-12-05T13:06:42",
+  "value": "nan",
+  "sleeps": [
+    NaN
+  ],
+  "outcome": "failed"
+}

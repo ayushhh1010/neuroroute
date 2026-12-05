@@ -1,0 +1,10 @@
+{
+  "test": "qa/tests/test_f_loop.py::test_F04_top_tier_error_still_ends_with_final",
+  "started": "2026-12-05T13:03:47",
+  "answer": "",
+  "stop": "top_tier",
+  "errors": [
+    "fake HTTP 500"
+  ],
+  "outcome": "passed"
+}

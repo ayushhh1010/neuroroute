@@ -1,0 +1,448 @@
+diff --git a/src/neuroroute/answers.py b/src/neuroroute/answers.py
+index e668bff..22c58c2 100644
+--- a/src/neuroroute/answers.py
++++ b/src/neuroroute/answers.py
+@@ -63,7 +63,9 @@ _ANY_PROB = re.compile(r"\b(0(?:\.\d+)?|1(?:\.0+)?|\.\d+)\b")
+ def parse_probability(text: str) -> float | None:
+     m = _PROB.search(text)
+     if not m:
+-        nums = _ANY_PROB.findall(text)
++        # Only a reply that is just a number counts; prose numbers ("Step 1", "1 error") don't.
++        bare = text.strip().rstrip(".")
++        nums = [bare] if _ANY_PROB.fullmatch(bare) else []
+         if not nums:
+             low = text.lower()
+             if "incorrect" in low or low.strip().startswith("no"):
+diff --git a/src/neuroroute/engine.py b/src/neuroroute/engine.py
+index edaba5c..eda154c 100644
+--- a/src/neuroroute/engine.py
++++ b/src/neuroroute/engine.py
+@@ -113,7 +113,8 @@ class Engine:
+         if first.kind == "vision":
+             async for ev in self._vision(st, first):
+                 yield ev
+-            async for ev in self._finish(st, scores, plan, "vision_answer"):
++            reason = "vision_answer" if st.answer else "vision_failed"
++            async for ev in self._finish(st, scores, plan, reason):
+                 yield ev
+             return
+         if first.kind == "tool" and first.target == "calc":
+@@ -415,7 +416,8 @@ class Engine:
+                 extra_calls.append(ec)
+             except ProviderError as exc:
+                 errors.append(str(exc))
+-        majority, sc = agreement(answers, scores.task)
++        # A failed sample is a missing vote, not an abstention: 1 answer of 3 is not unanimous.
++        majority, sc = agreement(answers + [""] * len(errors), scores.task)
+         st.answer = majority or answer
+         sc_res = self._result(
+             st,
+diff --git a/src/neuroroute/llm/cache.py b/src/neuroroute/llm/cache.py
+index ff7cff9..d8af038 100644
+--- a/src/neuroroute/llm/cache.py
++++ b/src/neuroroute/llm/cache.py
+@@ -57,8 +57,12 @@ class DiskCache:
+             # A torn write from a crashed run: treat as a miss and let it be rewritten.
+             self.misses += 1
+             return None
++        try:
++            comp = Completion(**data)
++        except (TypeError, ValueError):  # an entry from another version: treat as a miss
++            self.misses += 1
++            return None
+         self.hits += 1
+-        comp = Completion(**data)
+         comp.cache_hit = True
+         return comp
+ 
+diff --git a/src/neuroroute/llm/client.py b/src/neuroroute/llm/client.py
+index 6c02a3f..cc34ae2 100644
+--- a/src/neuroroute/llm/client.py
++++ b/src/neuroroute/llm/client.py
+@@ -191,6 +191,15 @@ class LLMClient:
+                     comp = await provider.complete(req)
+                     self.calls_made += 1
+                     self._pace(req.model, comp)
++            except (ValueError, TypeError, AttributeError, KeyError, IndexError) as bad:
++                # A 200 whose body is not the expected JSON (an HTML error page, a list, nulls).
++                exc = ProviderError(
++                    f"{spec.provider} returned a malformed response: {bad!r}"[:300], retryable=True
++                )
++                last = exc
++                delay = min(retry.max_delay_s, retry.base_delay_s * 2 ** (attempt - 1))
++                await asyncio.sleep(delay)
++                continue
+             except ProviderError as exc:
+                 last = exc
+                 if not exc.retryable:
+@@ -214,5 +223,6 @@ class LLMClient:
+             if comp.text:
+                 self.cache.put(key, comp)
+             return comp, attempt
+-        assert last is not None
++        if last is None:  # every attempt returned no text (token budget spent on reasoning)
++            raise ProviderError(f"{spec.model} returned no text", retryable=False)
+         raise last
+diff --git a/src/neuroroute/llm/providers.py b/src/neuroroute/llm/providers.py
+index 3b8124c..9f9fb2f 100644
+--- a/src/neuroroute/llm/providers.py
++++ b/src/neuroroute/llm/providers.py
+@@ -7,6 +7,8 @@ retryable (429, 5xx, timeouts, connection errors) or not. Retrying is the client
+ from __future__ import annotations
+ 
+ import base64
++import logging
++import math
+ import os
+ import re
+ import time
+@@ -18,6 +20,7 @@ import httpx
+ from neuroroute.config import ProviderSpec
+ from neuroroute.llm.base import Completion, ProviderError, Request
+ 
++log = logging.getLogger(__name__)
+ _RETRYABLE_STATUS = {408, 409, 425, 429, 500, 502, 503, 504}
+ 
+ 
+@@ -25,18 +28,20 @@ def _retry_after(resp: httpx.Response) -> float | None:
+     value = resp.headers.get("retry-after")
+     if value:
+         try:
+-            return float(value)
++            seconds = float(value)
+         except ValueError:
+             return None
++        return seconds if math.isfinite(seconds) and seconds >= 0 else None
+     return None
+ 
+ 
+ def _raise_for(resp: httpx.Response, provider: str) -> None:
+     if resp.status_code < 400:
+         return
+-    body = resp.text[:500]
++    # The body (quota details, account ids) goes to the server log, not to the client stream.
++    log.warning("%s HTTP %s: %s", provider, resp.status_code, resp.text[:500])
+     raise ProviderError(
+-        f"{provider} HTTP {resp.status_code}: {body}",
++        f"{provider} HTTP {resp.status_code}",
+         retryable=resp.status_code in _RETRYABLE_STATUS,
+         retry_after_s=_retry_after(resp),
+         status=resp.status_code,
+diff --git a/src/neuroroute/retrieve/wiki.py b/src/neuroroute/retrieve/wiki.py
+index 01fe97f..0f5d131 100644
+--- a/src/neuroroute/retrieve/wiki.py
++++ b/src/neuroroute/retrieve/wiki.py
+@@ -21,6 +21,19 @@ API = "https://en.wikipedia.org/w/api.php"
+ USER_AGENT = f"NeuroRoute/0.1 (https://github.com/ayushhh1010/neuroroute) httpx/{httpx.__version__}"
+ 
+ 
++MAX_RETRY_WAIT_S = 5.0  # the global lock is held while waiting
++
++
++def _wait(retry_after: str | None, attempt: int) -> float:
++    try:
++        value = float(retry_after) if retry_after else 1.5 * (attempt + 1)
++    except ValueError:
++        value = 1.5 * (attempt + 1)
++    if value != value or value < 0:  # NaN or negative
++        value = 1.5 * (attempt + 1)
++    return min(value, MAX_RETRY_WAIT_S)
++
++
+ class WikiRetriever:
+     def __init__(self, cache_dir: Path, timeout_s: float = 10.0) -> None:
+         self.cache_dir = cache_dir
+@@ -39,8 +52,13 @@ class WikiRetriever:
+         was measured when the page was first fetched (0.0 for entries cached before that was
+         recorded)."""
+         path = self._cache_path(query, k)
++        data = None
+         if path.exists():
+-            data = orjson.loads(path.read_bytes())
++            try:
++                data = orjson.loads(path.read_bytes())
++            except orjson.JSONDecodeError:  # torn or corrupt entry: fetch again
++                data = None
++        if data is not None:
+             if isinstance(data, list):  # older entries: passages only
+                 return [Passage(**p) for p in data], True, 0.0
+             return [Passage(**p) for p in data["passages"]], True, float(data["fetch_ms"])
+@@ -69,7 +87,7 @@ class WikiRetriever:
+                     continue
+                 if resp.status_code == 429 or resp.status_code >= 500:
+                     last_exc = RuntimeError(f"HTTP {resp.status_code}")
+-                    await asyncio.sleep(float(resp.headers.get("retry-after", 1.5 * (attempt + 1))))
++                    await asyncio.sleep(_wait(resp.headers.get("retry-after"), attempt))
+                     continue
+                 if resp.status_code >= 400:  # e.g. 403 robot policy: retrying will not help
+                     raise RuntimeError(
+@@ -86,10 +104,13 @@ class WikiRetriever:
+             if (p.get("extract") or "").strip()
+         ]
+         fetch_ms = (time.perf_counter() - t0) * 1000
+-        path.parent.mkdir(parents=True, exist_ok=True)
+-        path.write_bytes(
+-            orjson.dumps({"passages": [p.__dict__ for p in passages], "fetch_ms": fetch_ms})
+-        )
++        if passages:  # an empty result may be transient; do not pin it forever
++            path.parent.mkdir(parents=True, exist_ok=True)
++            tmp = path.with_suffix(".tmp")
++            tmp.write_bytes(
++                orjson.dumps({"passages": [p.__dict__ for p in passages], "fetch_ms": fetch_ms})
++            )
++            tmp.replace(path)
+         return passages, False, fetch_ms
+ 
+     async def aclose(self) -> None:
+diff --git a/src/neuroroute/server/app.py b/src/neuroroute/server/app.py
+index a4d8a75..85a55d0 100644
+--- a/src/neuroroute/server/app.py
++++ b/src/neuroroute/server/app.py
+@@ -34,10 +34,12 @@ from pathlib import Path
+ from typing import Annotated, Any
+ 
+ from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
++from fastapi.exceptions import RequestValidationError
+ from fastapi.middleware.cors import CORSMiddleware
+ from fastapi.responses import JSONResponse, StreamingResponse
+ from fastapi.staticfiles import StaticFiles
+ from starlette.background import BackgroundTask
++from starlette.exceptions import HTTPException as StarletteHTTPException
+ 
+ from neuroroute import __version__
+ from neuroroute.config import ROOT, Settings, load_settings
+@@ -187,6 +189,8 @@ def create_app(
+         if not text and q.image is None and q.audio is None:
+             raise HTTPException(400, "empty question")
+ 
++        if quota.remaining == 0:  # refuse before charging the caller's own rate limit
++            raise HTTPException(429, quota.take().reason)
+         decision = limiter.check(client_key(request))
+         if not decision.allowed:
+             raise HTTPException(
+@@ -231,6 +235,29 @@ def create_app(
+             background=BackgroundTask(release),
+         )
+ 
++    @app.middleware("http")
++    async def security_headers(request: Request, call_next):  # type: ignore[no-untyped-def]
++        response = await call_next(request)
++        response.headers.setdefault("X-Content-Type-Options", "nosniff")
++        response.headers.setdefault("Referrer-Policy", "no-referrer")
++        response.headers.setdefault("X-Frame-Options", "DENY")
++        response.headers.setdefault(
++            "Content-Security-Policy",
++            "default-src 'self'; connect-src 'self' https:; img-src 'self' data: blob:; "
++            "style-src 'self' 'unsafe-inline'; frame-ancestors 'none'",
++        )
++        return response
++
++    @app.exception_handler(RequestValidationError)
++    async def invalid_request(_: Request, exc: RequestValidationError) -> JSONResponse:
++        return JSONResponse({"error": "invalid request"}, status_code=422)
++
++    @app.exception_handler(StarletteHTTPException)
++    async def starlette_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:
++        return JSONResponse(
++            {"error": exc.detail}, status_code=exc.status_code, headers=exc.headers or {}
++        )
++
+     @app.exception_handler(HTTPException)
+     async def http_error(_: Request, exc: HTTPException) -> JSONResponse:
+         return JSONResponse(
+diff --git a/src/neuroroute/server/guard.py b/src/neuroroute/server/guard.py
+index 90a1de8..f6347f2 100644
+--- a/src/neuroroute/server/guard.py
++++ b/src/neuroroute/server/guard.py
+@@ -35,6 +35,7 @@ class RateLimiter:
+     _recent: dict[str, deque[float]] = field(default_factory=dict)
+     _daily: dict[str, int] = field(default_factory=dict)
+     _day: str = field(default_factory=_today)
++    _swept: float = float("-inf")
+ 
+     def check(self, key: str) -> Decision:
+         today = _today()
+@@ -50,8 +51,11 @@ class RateLimiter:
+             return Decision(False, "too many requests; slow down", 60.0 - (now - q[0]))
+         q.append(now)
+         self._daily[key] = self._daily.get(key, 0) + 1
+-        if len(self._recent) > 10_000:  # bound memory under a flood of distinct addresses
+-            for k in [k for k, v in self._recent.items() if not v][:5_000]:
++        if len(self._recent) > 10_000 and now - self._swept >= 1.0:
++            # Bound memory under a flood of distinct addresses: forget keys idle for 60 s (a
++            # deque that is never checked again is never emptied, so test the last timestamp).
++            self._swept = now
++            for k in [k for k, v in self._recent.items() if not v or now - v[-1] >= 60.0]:
+                 del self._recent[k]
+         return Decision(True)
+ 
+diff --git a/src/neuroroute/tools/calc.py b/src/neuroroute/tools/calc.py
+index 7cb12c2..6de6392 100644
+--- a/src/neuroroute/tools/calc.py
++++ b/src/neuroroute/tools/calc.py
+@@ -111,7 +111,12 @@ def evaluate(expr: str) -> Number:
+         tree = ast.parse(expr, mode="eval")
+     except SyntaxError as exc:
+         raise CalcError(f"not an arithmetic expression: {exc.msg}") from exc
+-    return _eval(tree)
++    try:
++        return _eval(tree)
++    except CalcError:
++        raise
++    except (ArithmeticError, ValueError, TypeError) as exc:  # sqrt(-4), 0^-1, overflow
++        raise CalcError(f"cannot evaluate: {exc}") from exc
+ 
+ 
+ SIG_DIGITS = 12  # for results with no exact decimal form (1/3, sqrt(2), pi)
+diff --git a/src/neuroroute/tools/py_sandbox.py b/src/neuroroute/tools/py_sandbox.py
+index 115627f..f3fd2fa 100644
+--- a/src/neuroroute/tools/py_sandbox.py
++++ b/src/neuroroute/tools/py_sandbox.py
+@@ -22,9 +22,11 @@ from __future__ import annotations
+ import ast
+ import importlib
+ import os
++import re
+ import subprocess
+ import sys
+ import tempfile
++import threading
+ import types
+ from dataclasses import dataclass
+ 
+@@ -113,6 +115,13 @@ FORBIDDEN_NAMES = {
+     "__builtins__",
+ }
+ MAX_CODE_CHARS = 4000
++_FORMAT_FIELD_WALK = re.compile(r"\{[^{}:!]*[.\[]")
++
++
++# The server runs in 512 MB next to the parent (~260 MB), so a child must stay well below that,
++# and only one runs at a time.
++CHILD_AS_BYTES = 256 * 1024 * 1024
++_ONE_CHILD = threading.Semaphore(1)
+ 
+ 
+ class SandboxViolation(ValueError):
+@@ -152,15 +161,26 @@ def check_code(code: str) -> None:
+             node.attr.startswith("_") or node.attr in FRAME_ATTRS or node.attr in MODULE_ATTRS
+         ):
+             raise SandboxViolation(f"attribute {node.attr!r} is not allowed")
+-        elif isinstance(node, (ast.Global, ast.Nonlocal, ast.AsyncFunctionDef, ast.Await)):
++        elif isinstance(
++            node, (ast.Global, ast.Nonlocal, ast.AsyncFunctionDef, ast.Await, ast.Match)
++        ):
++            # match/case class patterns read attributes by name (``case C(__globals__=g)``)
++            # without an ast.Attribute node, so the attribute rules above would not see them.
+             raise SandboxViolation(f"{type(node).__name__} is not allowed")
++        elif (
++            isinstance(node, ast.Constant)
++            and isinstance(node.value, str)
++            and _FORMAT_FIELD_WALK.search(node.value)
++        ):
++            # "{0.__class__}".format(x) walks attributes inside the string.
++            raise SandboxViolation("format fields with attribute or index access are not allowed")
+ 
+ 
+ def _limits() -> None:  # pragma: no cover - POSIX only, runs in the child
+     import resource
+ 
+     resource.setrlimit(resource.RLIMIT_CPU, (2, 2))
+-    resource.setrlimit(resource.RLIMIT_AS, (512 * 1024 * 1024, 512 * 1024 * 1024))
++    resource.setrlimit(resource.RLIMIT_AS, (CHILD_AS_BYTES, CHILD_AS_BYTES))
+     resource.setrlimit(resource.RLIMIT_FSIZE, (0, 0))
+ 
+ 
+@@ -194,32 +214,66 @@ def run_python(code: str, timeout_s: float = 2.0, max_output: int = 2000) -> San
+         env = {"PYTHONIOENCODING": "utf-8"}
+         if os.name == "nt":  # Windows needs SYSTEMROOT for the interpreter to start
+             env["SYSTEMROOT"] = os.environ.get("SYSTEMROOT", r"C:\Windows")
+-        try:
+-            proc = subprocess.run(
+-                [
+-                    sys.executable,
+-                    "-I",
+-                    "-S",
+-                    "-c",
+-                    _RUNNER,
+-                    ",".join(sorted(ALLOWED_IMPORTS)),
+-                    ",".join(sorted(FORBIDDEN_NAMES - {"__builtins__", "__import__"})),
+-                ],
+-                input=code,
+-                cwd=tmp,
+-                env=env,
+-                capture_output=True,
+-                text=True,
+-                encoding="utf-8",
+-                errors="replace",
+-                timeout=timeout_s,
+-                preexec_fn=_limits if os.name == "posix" else None,
+-                check=False,
++        args = [
++            sys.executable,
++            "-I",
++            "-S",
++            "-c",
++            _RUNNER,
++            ",".join(sorted(ALLOWED_IMPORTS)),
++            ",".join(sorted(FORBIDDEN_NAMES - {"__builtins__", "__import__"})),
++        ]
++        with _ONE_CHILD:
++            code_rc, out_b, err_b, timed_out = _run_bounded(
++                args, code, tmp, env, timeout_s, max_output
+             )
+-        except subprocess.TimeoutExpired:
+-            return SandboxResult(ok=False, stdout="", error="timed out", timed_out=True)
+-    out = proc.stdout[:max_output].strip()
+-    if proc.returncode != 0:
+-        err = (proc.stderr or "").strip().splitlines()
++    if timed_out:
++        return SandboxResult(ok=False, stdout="", error="timed out", timed_out=True)
++    out = out_b.decode("utf-8", "replace")[:max_output].strip()
++    if code_rc != 0:
++        err = err_b.decode("utf-8", "replace").strip().splitlines()
+         return SandboxResult(ok=False, stdout=out, error=err[-1][:300] if err else "failed")
+     return SandboxResult(ok=True, stdout=out)
++
++
++def _run_bounded(args, code, cwd, env, timeout_s, max_output):
++    """Run the child, keeping at most a few KB of its output: the rest is read and dropped,
++    so a program that prints in a loop cannot fill the parent's memory."""
++    proc = subprocess.Popen(
++        args,
++        stdin=subprocess.PIPE,
++        stdout=subprocess.PIPE,
++        stderr=subprocess.PIPE,
++        cwd=cwd,
++        env=env,
++        preexec_fn=_limits if os.name == "posix" else None,
++    )
++    keep = max_output * 4 + 4096
++    bufs = {"out": bytearray(), "err": bytearray()}
++
++    def pump(stream, buf):
++        while chunk := stream.read(65536):
++            if len(buf) < keep:
++                buf.extend(chunk[: keep - len(buf)])
++
++    threads = [
++        threading.Thread(target=pump, args=(proc.stdout, bufs["out"]), daemon=True),
++        threading.Thread(target=pump, args=(proc.stderr, bufs["err"]), daemon=True),
++    ]
++    for t in threads:
++        t.start()
++    try:
++        proc.stdin.write(code.encode("utf-8"))
++        proc.stdin.close()
++    except (BrokenPipeError, OSError):
++        pass
++    timed_out = False
++    try:
++        proc.wait(timeout=timeout_s)
++    except subprocess.TimeoutExpired:
++        timed_out = True
++        proc.kill()
++        proc.wait()
++    for t in threads:
++        t.join(timeout=2)
++    return proc.returncode, bytes(bufs["out"]), bytes(bufs["err"]), timed_out

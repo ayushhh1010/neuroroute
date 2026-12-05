@@ -1,0 +1,14 @@
+{
+  "test": "qa/tests/test_e_tools.py::test_E07_calculator_crash_fails_the_whole_query[What is 0^-1?]",
+  "started": "2026-12-05T13:06:38",
+  "status": 200,
+  "last": {
+    "type": "error",
+    "message": "ZeroDivisionError: query failed"
+  },
+  "types": [
+    "start",
+    "error"
+  ],
+  "outcome": "failed"
+}

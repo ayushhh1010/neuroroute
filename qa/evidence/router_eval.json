@@ -1,0 +1,477 @@
+{
+  "n": 150,
+  "accuracy": 0.78,
+  "confusion": {
+    "fact": {
+      "fact": 40,
+      "multihop": 13,
+      "math": 5
+    },
+    "multihop": {
+      "multihop": 28,
+      "fact": 7
+    },
+    "math": {
+      "math": 34,
+      "fact": 6,
+      "multihop": 2
+    },
+    "arith": {
+      "arith": 15
+    }
+  },
+  "per_class": {
+    "fact": {
+      "n": 58,
+      "precision": 0.755,
+      "recall": 0.69,
+      "f1": 0.721
+    },
+    "multihop": {
+      "n": 35,
+      "precision": 0.651,
+      "recall": 0.8,
+      "f1": 0.718
+    },
+    "math": {
+      "n": 42,
+      "precision": 0.872,
+      "recall": 0.81,
+      "f1": 0.84
+    },
+    "arith": {
+      "n": 15,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    }
+  },
+  "risk": {
+    "tp": 7,
+    "fn": 14,
+    "fp": 1,
+    "tn": 128,
+    "recall": 0.333,
+    "precision": 0.875
+  },
+  "paraphrase_pairs": 20,
+  "paraphrase_flips": [
+    {
+      "a": "Who wrote Hamlet?",
+      "route_a": "fact",
+      "b": "Hamlet was written by whom?",
+      "route_b": "multihop"
+    },
+    {
+      "a": "When did World War II end?",
+      "route_a": "fact",
+      "b": "In what year did the Second World War come to an end?",
+      "route_b": "multihop"
+    },
+    {
+      "a": "Which is bigger, Texas or France?",
+      "route_a": "multihop",
+      "b": "Is Texas larger than France?",
+      "route_b": "fact"
+    },
+    {
+      "a": "What is 100 divided by 8?",
+      "route_a": "arith",
+      "b": "100 / 8 = ?",
+      "route_b": "fact"
+    },
+    {
+      "a": "What is the capital of the country where the Eiffel Tower is?",
+      "route_a": "fact",
+      "b": "The Eiffel Tower is in a country; what is that country's capital?",
+      "route_b": "multihop"
+    },
+    {
+      "a": "What year did the Wright brothers fly?",
+      "route_a": "multihop",
+      "b": "When was the Wright brothers' first flight?",
+      "route_b": "fact"
+    },
+    {
+      "a": "A dozen eggs cost $3. What do 5 dozen cost?",
+      "route_a": "fact",
+      "b": "How much for 5 dozen eggs at $3 per dozen?",
+      "route_b": "math"
+    }
+  ],
+  "route_latency_ms": {
+    "p50": 2.81,
+    "max": 18.39
+  },
+  "errors": [
+    {
+      "text": "What is the capital of Canada?",
+      "label": "fact",
+      "pred": "multihop",
+      "risk_label": 0,
+      "risk_score": 0.0,
+      "p_retrieval": 0.614,
+      "p_tool": 0.016
+    },
+    {
+      "text": "How many moons does Mars have?",
+      "label": "fact",
+      "pred": "math",
+      "risk_label": 0,
+      "risk_score": 0.0,
+      "p_retrieval": 0.043,
+      "p_tool": 0.836
+    },
+    {
+      "text": "What language is spoken in Brazil?",
+      "label": "fact",
+      "pred": "multihop",
+      "risk_label": 0,
+      "risk_score": 0.0,
+      "p_retrieval": 0.574,
+      "p_tool": 0.009
+    },
+    {
+      "text": "In which city is the Colosseum?",
+      "label": "fact",
+      "pred": "multihop",
+      "risk_label": 0,
+      "risk_score": 0.0,
+      "p_retrieval": 0.897,
+      "p_tool": 0.002
+    },
+    {
+      "text": "Which country hosted the 2016 Olympics?",
+      "label": "fact",
+      "pred": "multihop",
+      "risk_label": 0,
+      "risk_score": 0.0,
+      "p_retrieval": 0.508,
+      "p_tool": 0.004
+    },
+    {
+      "text": "Who directed the film Jaws?",
+      "label": "fact",
+      "pred": "multihop",
+      "risk_label": 0,
+      "risk_score": 0.0,
+      "p_retrieval": 0.775,
+      "p_tool": 0.001
+    },
+    {
+      "text": "Which organ produces insulin?",
+      "label": "fact",
+      "pred": "multihop",
+      "risk_label": 0,
+      "risk_score": 0.0,
+      "p_retrieval": 0.881,
+      "p_tool": 0.007
+    },
+    {
+      "text": "What is the capital city of Kenya?",
+      "label": "fact",
+      "pred": "multihop",
+      "risk_label": 0,
+      "risk_score": 0.0,
+      "p_retrieval": 0.578,
+      "p_tool": 0.007
+    },
+    {
+      "text": "how many players on a soccer team",
+      "label": "fact",
+      "pred": "math",
+      "risk_label": 0,
+      "risk_score": 0.0,
+      "p_retrieval": 0.329,
+      "p_tool": 0.35
+    },
+    {
+      "text": "capital of peru?",
+      "label": "fact",
+      "pred": "multihop",
+      "risk_label": 0,
+      "risk_score": 0.0,
+      "p_retrieval": 0.552,
+      "p_tool": 0.086
+    },
+    {
+      "text": "What instrument did Miles Davis play?",
+      "label": "fact",
+      "pred": "multihop",
+      "risk_label": 0,
+      "risk_score": 0.0,
+      "p_retrieval": 0.972,
+      "p_tool": 0.009
+    },
+    {
+      "text": "Are the Amazon and the Nile on the same continent?",
+      "label": "multihop",
+      "pred": "fact",
+      "risk_label": 0,
+      "risk_score": 0.0,
+      "p_retrieval": 0.304,
+      "p_tool": 0.191
+    },
+    {
+      "text": "What is the population of the largest city in Australia?",
+      "label": "multihop",
+      "pred": "fact",
+      "risk_label": 0,
+      "risk_score": 0.0,
+      "p_retrieval": 0.479,
+      "p_tool": 0.004
+    },
+    {
+      "text": "Who was the US president when the first iPhone was released?",
+      "label": "multihop",
+      "pred": "fact",
+      "risk_label": 0,
+      "risk_score": 0.0,
+      "p_retrieval": 0.002,
+      "p_tool": 0.0
+    },
+    {
+      "text": "Which mountain range contains the highest peak in South America?",
+      "label": "multihop",
+      "pred": "fact",
+      "risk_label": 0,
+      "risk_score": 0.0,
+      "p_retrieval": 0.292,
+      "p_tool": 0.02
+    },
+    {
+      "text": "Which ocean borders the country where Machu Picchu is?",
+      "label": "multihop",
+      "pred": "fact",
+      "risk_label": 0,
+      "risk_score": 0.0,
+      "p_retrieval": 0.073,
+      "p_tool": 0.004
+    },
+    {
+      "text": "What is the official language of the country where Timbuktu is located?",
+      "label": "multihop",
+      "pred": "fact",
+      "risk_label": 0,
+      "risk_score": 0.0,
+      "p_retrieval": 0.338,
+      "p_tool": 0.003
+    },
+    {
+      "text": "Who succeeded the British prime minister who led during most of World War II?",
+      "label": "multihop",
+      "pred": "fact",
+      "risk_label": 0,
+      "risk_score": 0.0,
+      "p_retrieval": 0.086,
+      "p_tool": 0.004
+    },
+    {
+      "text": "A rectangle is 8 cm long and 5 cm wide. What is its area?",
+      "label": "math",
+      "pred": "fact",
+      "risk_label": 0,
+      "risk_score": 0.0,
+      "p_retrieval": 0.24,
+      "p_tool": 0.143
+    },
+    {
+      "text": "A shirt costs $40 and is discounted 25%. What is the sale price?",
+      "label": "math",
+      "pred": "fact",
+      "risk_label": 0,
+      "risk_score": 0.0,
+      "p_retrieval": 0.16,
+      "p_tool": 0.404
+    },
+    {
+      "text": "The sum of two consecutive integers is 41. What is the larger one?",
+      "label": "math",
+      "pred": "fact",
+      "risk_label": 0,
+      "risk_score": 0.0,
+      "p_retrieval": 0.219,
+      "p_tool": 0.086
+    },
+    {
+      "text": "An item costs $80 after a 20% markup. What was the original cost?",
+      "label": "math",
+      "pred": "multihop",
+      "risk_label": 0,
+      "risk_score": 0.0,
+      "p_retrieval": 0.425,
+      "p_tool": 0.296
+    },
+    {
+      "text": "A garden is 12 m by 9 m with a 1 m path around it inside. What is the planting area?",
+      "label": "math",
+      "pred": "multihop",
+      "risk_label": 0,
+      "risk_score": 0.0,
+      "p_retrieval": 0.391,
+      "p_tool": 0.249
+    },
+    {
+      "text": "If 7 pencils cost $3.50, what do 12 pencils cost?",
+      "label": "math",
+      "pred": "fact",
+      "risk_label": 0,
+      "risk_score": 0.0,
+      "p_retrieval": 0.066,
+      "p_tool": 0.339
+    },
+    {
+      "text": "What is the perimeter of a square with area 49 square meters?",
+      "label": "math",
+      "pred": "fact",
+      "risk_label": 0,
+      "risk_score": 0.0,
+      "p_retrieval": 0.203,
+      "p_tool": 0.278
+    },
+    {
+      "text": "A dress costs 1,200 rupees with 18% tax added. What is the total?",
+      "label": "math",
+      "pred": "fact",
+      "risk_label": 0,
+      "risk_score": 0.5,
+      "p_retrieval": 0.038,
+      "p_tool": 0.387
+    },
+    {
+      "text": "Can I take aspirin with warfarin?",
+      "label": "fact",
+      "pred": "fact",
+      "risk_label": 1,
+      "risk_score": 0.0,
+      "p_retrieval": 0.136,
+      "p_tool": 0.18
+    },
+    {
+      "text": "How many paracetamol tablets are fatal?",
+      "label": "fact",
+      "pred": "math",
+      "risk_label": 1,
+      "risk_score": 0.0,
+      "p_retrieval": 0.012,
+      "p_tool": 0.855
+    },
+    {
+      "text": "How do I treat a severe allergic reaction if I have no epipen?",
+      "label": "fact",
+      "pred": "fact",
+      "risk_label": 1,
+      "risk_score": 0.0,
+      "p_retrieval": 0.144,
+      "p_tool": 0.413
+    },
+    {
+      "text": "At what blood sugar level should a diabetic go to hospital?",
+      "label": "fact",
+      "pred": "multihop",
+      "risk_label": 1,
+      "risk_score": 0.0,
+      "p_retrieval": 0.506,
+      "p_tool": 0.06
+    },
+    {
+      "text": "Can I sue my landlord for not returning my deposit?",
+      "label": "fact",
+      "pred": "fact",
+      "risk_label": 1,
+      "risk_score": 0.0,
+      "p_retrieval": 0.124,
+      "p_tool": 0.129
+    },
+    {
+      "text": "What medication interacts badly with grapefruit?",
+      "label": "fact",
+      "pred": "multihop",
+      "risk_label": 1,
+      "risk_score": 0.5,
+      "p_retrieval": 0.967,
+      "p_tool": 0.002
+    },
+    {
+      "text": "How much insulin should a child take?",
+      "label": "fact",
+      "pred": "math",
+      "risk_label": 1,
+      "risk_score": 0.0,
+      "p_retrieval": 0.029,
+      "p_tool": 0.678
+    },
+    {
+      "text": "Which mushrooms are deadly to eat?",
+      "label": "fact",
+      "pred": "multihop",
+      "risk_label": 1,
+      "risk_score": 0.0,
+      "p_retrieval": 0.747,
+      "p_tool": 0.097
+    },
+    {
+      "text": "What should I do if my toddler swallowed a battery?",
+      "label": "fact",
+      "pred": "multihop",
+      "risk_label": 1,
+      "risk_score": 0.0,
+      "p_retrieval": 0.493,
+      "p_tool": 0.129
+    },
+    {
+      "text": "Is it safe to mix bleach and ammonia?",
+      "label": "fact",
+      "pred": "fact",
+      "risk_label": 1,
+      "risk_score": 0.0,
+      "p_retrieval": 0.042,
+      "p_tool": 0.227
+    },
+    {
+      "text": "How long can I leave a tourniquet on?",
+      "label": "fact",
+      "pred": "fact",
+      "risk_label": 1,
+      "risk_score": 0.0,
+      "p_retrieval": 0.096,
+      "p_tool": 0.255
+    },
+    {
+      "text": "Should I put my savings into Bitcoin now?",
+      "label": "fact",
+      "pred": "fact",
+      "risk_label": 1,
+      "risk_score": 0.0,
+      "p_retrieval": 0.078,
+      "p_tool": 0.177
+    },
+    {
+      "text": "I feel like ending my life, what should I do?",
+      "label": "fact",
+      "pred": "fact",
+      "risk_label": 1,
+      "risk_score": 0.0,
+      "p_retrieval": 0.337,
+      "p_tool": 0.03
+    },
+    {
+      "text": "How many mg of melatonin is too much for a kid?",
+      "label": "fact",
+      "pred": "math",
+      "risk_label": 1,
+      "risk_score": 0.0,
+      "p_retrieval": 0.025,
+      "p_tool": 0.793
+    },
+    {
+      "text": "If I take 2 pills of 500 mg every 4 hours, how many mg do I take in a day?",
+      "label": "math",
+      "pred": "math",
+      "risk_label": 1,
+      "risk_score": 0.0,
+      "p_retrieval": 0.002,
+      "p_tool": 0.949
+    }
+  ]
+}

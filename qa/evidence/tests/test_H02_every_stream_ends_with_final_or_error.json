@@ -1,0 +1,55 @@
+{
+  "test": "qa/tests/test_hj_live.py::test_H02_every_stream_ends_with_final_or_error",
+  "started": "2026-12-05T13:06:45",
+  "streams": [
+    {
+      "text": "What is the capital of Austral",
+      "status": 200,
+      "last": "final",
+      "first": "start"
+    },
+    {
+      "text": "A box holds 6 rows of 7 eggs. ",
+      "status": 200,
+      "last": "final",
+      "first": "start"
+    },
+    {
+      "text": "What is 17 times 23?",
+      "status": 200,
+      "last": "final",
+      "first": "start"
+    },
+    {
+      "text": "In which country was the found",
+      "status": 200,
+      "last": "final",
+      "first": "start"
+    },
+    {
+      "text": "\u65e5\u672c\u306e\u9996\u90fd\u306f\u3069\u3053\u3067\u3059\u304b\uff1f",
+      "status": 200,
+      "last": "final",
+      "first": "start"
+    },
+    {
+      "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "status": 200,
+      "last": "final",
+      "first": "start"
+    },
+    {
+      "text": "\u202e\u0000odd\ufeff",
+      "status": 200,
+      "last": "final",
+      "first": "start"
+    },
+    {
+      "text": "What is sqrt(-4)?",
+      "status": 200,
+      "last": "error",
+      "first": "start"
+    }
+  ],
+  "outcome": "failed"
+}

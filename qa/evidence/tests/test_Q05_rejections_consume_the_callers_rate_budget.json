@@ -1,0 +1,23 @@
+{
+  "test": "qa/tests/test_kmq_server.py::test_Q05_rejections_consume_the_callers_rate_budget",
+  "started": "2026-12-05T13:06:47",
+  "codes": [
+    [
+      200,
+      ""
+    ],
+    [
+      429,
+      "the demo's daily live-query budget is us"
+    ],
+    [
+      429,
+      "the demo's daily live-query budget is us"
+    ],
+    [
+      429,
+      "too many requests; slow down"
+    ]
+  ],
+  "outcome": "failed"
+}

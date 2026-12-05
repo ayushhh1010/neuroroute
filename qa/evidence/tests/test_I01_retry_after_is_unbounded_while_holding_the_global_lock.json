@@ -1,0 +1,9 @@
+{
+  "test": "qa/tests/test_i_retrieval_state.py::test_I01_retry_after_is_unbounded_while_holding_the_global_lock",
+  "started": "2026-12-05T13:06:46",
+  "requested_sleeps": [
+    3600.0
+  ],
+  "passages": 1,
+  "outcome": "failed"
+}

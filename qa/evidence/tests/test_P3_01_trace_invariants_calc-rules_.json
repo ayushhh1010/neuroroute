@@ -1,0 +1,10 @@
+{
+  "test": "qa/tests/test_p3_invariants.py::test_P3_01_trace_invariants[calc-rules]",
+  "started": "2026-12-05T13:05:49",
+  "policy": "rules",
+  "stop": "deterministic_tool",
+  "answer": "144",
+  "problems": [],
+  "calls": [],
+  "outcome": "passed"
+}

@@ -1,0 +1,18 @@
+{
+  "test": "qa/tests/test_kmq_server.py::test_Q04_per_minute_boundary_and_retry_after",
+  "started": "2026-12-05T13:05:17",
+  "codes": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    429
+  ],
+  "retry_after": "60",
+  "body": {
+    "error": "too many requests; slow down"
+  },
+  "outcome": "passed"
+}

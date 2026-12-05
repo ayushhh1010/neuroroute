@@ -1,0 +1,6 @@
+{
+  "test": "qa/tests/test_g_provider.py::test_G05_grown_retry_with_single_attempt",
+  "started": "2026-12-05T13:06:43",
+  "result": "AssertionError",
+  "outcome": "failed"
+}

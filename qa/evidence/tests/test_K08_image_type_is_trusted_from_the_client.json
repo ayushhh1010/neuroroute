@@ -1,0 +1,7 @@
+{
+  "test": "qa/tests/test_kmq_server.py::test_K08_image_type_is_trusted_from_the_client",
+  "started": "2026-12-05T13:05:34",
+  "status": 200,
+  "forwarded_to_vision": 1,
+  "outcome": "passed"
+}

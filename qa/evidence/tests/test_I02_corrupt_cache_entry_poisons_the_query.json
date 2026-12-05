@@ -1,0 +1,6 @@
+{
+  "test": "qa/tests/test_i_retrieval_state.py::test_I02_corrupt_cache_entry_poisons_the_query",
+  "started": "2026-12-05T13:06:46",
+  "result": "JSONDecodeError: unexpected end of data: line 1 column 30 (char 29)",
+  "outcome": "failed"
+}

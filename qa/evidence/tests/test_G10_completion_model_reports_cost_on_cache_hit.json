@@ -1,0 +1,6 @@
+{
+  "test": "qa/tests/test_g_provider.py::test_G10_completion_model_reports_cost_on_cache_hit",
+  "started": "2026-12-05T13:03:58",
+  "cost_usd_on_cache_hit": 0.00104,
+  "outcome": "passed"
+}

@@ -1,0 +1,9 @@
+{
+  "test": "qa/tests/test_f_loop.py::test_F05_latency_budget_overshoot",
+  "started": "2026-12-05T13:03:47",
+  "wall_s": 1.25,
+  "budget_s": 0.2,
+  "stop": "budget_time",
+  "calls": 4,
+  "outcome": "passed"
+}

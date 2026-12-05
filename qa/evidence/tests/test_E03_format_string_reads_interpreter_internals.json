@@ -1,0 +1,8 @@
+{
+  "test": "qa/tests/test_e_tools.py::test_E03_format_string_reads_interpreter_internals",
+  "started": "2026-12-05T13:06:35",
+  "code": "import fractions\nprint(\"{0.limit_denominator.__globals__[sys].version}\".format(fractions.Fraction))",
+  "ok": true,
+  "stdout": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "outcome": "failed"
+}

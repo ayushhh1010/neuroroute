@@ -1,0 +1,11 @@
+{
+  "test": "qa/tests/test_g_provider.py::test_G04_retries_are_capped_for_the_live_server",
+  "started": "2026-12-05T13:03:55",
+  "attempts": 3,
+  "sleeps": [
+    2.4472383198829997,
+    4.97585852827323,
+    8.241717894568506
+  ],
+  "outcome": "passed"
+}

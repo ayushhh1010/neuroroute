@@ -1,0 +1,12 @@
+{
+  "test": "qa/tests/test_kmq_server.py::test_Q03_daily_quota_boundary",
+  "started": "2026-12-05T13:05:17",
+  "codes": [
+    200,
+    200,
+    200,
+    429
+  ],
+  "remaining": 0,
+  "outcome": "passed"
+}

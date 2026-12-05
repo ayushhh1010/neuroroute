@@ -1,0 +1,10 @@
+{
+  "test": "qa/tests/test_hj_live.py::test_H01_disconnect_releases_slot_and_stops_work",
+  "started": "2026-12-05T13:03:58",
+  "second_status": 200,
+  "second_wait_s": 0.02,
+  "calls_at_disconnect": 0,
+  "calls_after_disconnect": 0,
+  "kinds_after": [],
+  "outcome": "passed"
+}

@@ -1,0 +1,116 @@
+{
+  "test": "qa/tests/test_a_smoke.py::test_A05_calculator_makes_no_model_call",
+  "started": "2026-12-05T13:03:39",
+  "final": {
+    "query_id": "live-bbdf61b4c0",
+    "policy": "tuned",
+    "answer": "391",
+    "confidence": 1.0,
+    "steps": [
+      {
+        "index": 0,
+        "step": {
+          "kind": "tool",
+          "target": "calc",
+          "params": {},
+          "reason": "pure arithmetic"
+        },
+        "output": "391",
+        "latency_ms": 0.034699973184615374,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "cost_proxy_usd": 0.0,
+        "confidence": 1.0,
+        "cache_hit": false,
+        "model": null,
+        "provider": null,
+        "error": null,
+        "detail": {
+          "expression": "17 * 23"
+        }
+      },
+      {
+        "index": 1,
+        "step": {
+          "kind": "stop",
+          "target": "deterministic_tool",
+          "params": {},
+          "reason": "deterministic_tool"
+        },
+        "output": "391",
+        "latency_ms": 0.0,
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "cost_usd": 0.0,
+        "cost_proxy_usd": 0.0,
+        "confidence": 1.0,
+        "cache_hit": false,
+        "model": null,
+        "provider": null,
+        "error": null,
+        "detail": {}
+      }
+    ],
+    "scores": {
+      "difficulty": 0.0,
+      "needs_retrieval": 0.0,
+      "needs_tool": 1.0,
+      "risk": 0.0,
+      "modality": "text",
+      "task": "math",
+      "features": {
+        "n_chars": 20.0,
+        "n_words": 5.0,
+        "n_numbers": 2.0,
+        "n_ops": 0.0,
+        "n_math_words": 1.0,
+        "n_compare": 0.0,
+        "n_capitalized": 0.0,
+        "n_sentences": 1.0,
+        "risk_hits": 0.0,
+        "arithmetic_only": 1.0,
+        "wh_who": 0.0,
+        "wh_what": 1.0,
+        "wh_when": 0.0,
+        "wh_where": 0.0,
+        "wh_which": 0.0,
+        "wh_why": 0.0,
+        "wh_how": 0.0,
+        "p_fact": 0.7950340100618999,
+        "p_multihop": 0.12903053109712254,
+        "p_math": 0.07593545884097751
+      },
+      "latency_ms": 3.1503000063821673
+    },
+    "plan": {
+      "steps": [
+        {
+          "kind": "tool",
+          "target": "calc",
+          "params": {},
+          "reason": "pure arithmetic"
+        }
+      ],
+      "max_cost_usd": 0.01,
+      "max_steps": 8,
+      "max_latency_s": 60.0,
+      "confidence_floor": 0.5,
+      "policy": "tuned",
+      "rationale": "Pure arithmetic: the calculator is exact, so no model is needed."
+    },
+    "stop_reason": "deterministic_tool",
+    "latency_ms": 6.017000006977469,
+    "compute_ms": 0.034699973184615374,
+    "wall_ms": 6.017000006977469,
+    "load_ms": 0.0,
+    "cost_usd": 0.0,
+    "cost_proxy_usd": 0.0,
+    "tokens_in": 0,
+    "tokens_out": 0,
+    "large_calls": 0,
+    "route": "calc"
+  },
+  "calls": 0,
+  "outcome": "passed"
+}

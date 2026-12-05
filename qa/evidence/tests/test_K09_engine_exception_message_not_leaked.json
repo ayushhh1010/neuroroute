@@ -1,0 +1,9 @@
+{
+  "test": "qa/tests/test_kmq_server.py::test_K09_engine_exception_message_not_leaked",
+  "started": "2026-12-05T13:05:34",
+  "last": {
+    "type": "error",
+    "message": "RuntimeError: query failed"
+  },
+  "outcome": "passed"
+}

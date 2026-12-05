@@ -1,0 +1,6 @@
+{
+  "test": "qa/tests/test_f_loop.py::test_F03_non_provider_exception_at_cheap_rung_fails_whole_query",
+  "started": "2026-12-05T13:06:38",
+  "escaped": "ValueError('Expecting value: line 1 column 1')",
+  "outcome": "failed"
+}

@@ -1,0 +1,581 @@
+{
+  "counts": {
+    "PASS": 71,
+    "CONFIRMED_FAIL": 40
+  },
+  "tests": {
+    "qa.tests.test_a_smoke::test_A00_network_guard_blocks_real_hosts": {
+      "status": "PASS"
+    },
+    "qa.tests.test_a_smoke::test_A01_health": {
+      "status": "PASS"
+    },
+    "qa.tests.test_a_smoke::test_A02_fact_end_to_end": {
+      "status": "PASS"
+    },
+    "qa.tests.test_a_smoke::test_A03_math_end_to_end": {
+      "status": "PASS"
+    },
+    "qa.tests.test_a_smoke::test_A04_multihop_end_to_end": {
+      "status": "PASS"
+    },
+    "qa.tests.test_a_smoke::test_A05_calculator_makes_no_model_call": {
+      "status": "PASS"
+    },
+    "qa.tests.test_a_smoke::test_A06_image_end_to_end": {
+      "status": "PASS"
+    },
+    "qa.tests.test_a_smoke::test_A07_audio_end_to_end": {
+      "status": "PASS"
+    },
+    "qa.tests.test_a_smoke::test_A08_presets_route_as_their_tooltip_says": {
+      "status": "PASS"
+    },
+    "qa.tests.test_e_tools::test_E01_static_check_rejects_match_class_attribute_reads[match_class_kwd_globals]": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_e_tools::test_E01_static_check_rejects_match_class_attribute_reads[match_class_kwd_on_exception]": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_e_tools::test_E01_static_check_rejects_match_class_attribute_reads[match_mapping_on_builtins_via_globals]": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_e_tools::test_E02_escape_output_reaches_the_http_client": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_e_tools::test_E03_format_string_reads_interpreter_internals": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_e_tools::test_E04_output_flood_is_bounded_in_the_parent": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_e_tools::test_E05_timeout_is_honoured_under_output_flood": {
+      "status": "PASS"
+    },
+    "qa.tests.test_e_tools::test_E06_calculator_never_raises_outside_calcerror[What is sqrt(-4)?]": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_e_tools::test_E06_calculator_never_raises_outside_calcerror[What is 0^-1?]": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_e_tools::test_E06_calculator_never_raises_outside_calcerror[What is 100000^63.5?]": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_e_tools::test_E07_calculator_crash_fails_the_whole_query[What is sqrt(-4)?]": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_e_tools::test_E07_calculator_crash_fails_the_whole_query[What is 0^-1?]": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_f_loop::test_F01_failed_samples_do_not_count_as_agreement": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_f_loop::test_F02_failed_samples_rules_policy": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_f_loop::test_F03_non_provider_exception_at_cheap_rung_fails_whole_query": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_f_loop::test_F04_top_tier_error_still_ends_with_final": {
+      "status": "PASS"
+    },
+    "qa.tests.test_f_loop::test_F05_latency_budget_overshoot": {
+      "status": "PASS"
+    },
+    "qa.tests.test_f_loop::test_F06_worst_case_live_wall_time_bound": {
+      "status": "PASS"
+    },
+    "qa.tests.test_f_loop::test_F07_samples_run_sequentially": {
+      "status": "PASS"
+    },
+    "qa.tests.test_f_loop::test_F08_verifier_free_text_parsed_as_high_confidence[Step 1: the answer is incorrect.-0.3]": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_f_loop::test_F08_verifier_free_text_parsed_as_high_confidence[Incorrect: there is 1 error in the arithmetic.-0.3]": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_f_loop::test_F08_verifier_free_text_parsed_as_high_confidence[No. The correct total is 1 dozen more.-0.3]": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_f_loop::test_F09_vision_error_reports_vision_answer": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_f_loop::test_F10_multiline_answer_takes_first_line": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_g_provider::test_G01_malformed_200_body_is_a_provider_error[html_200-resp0]": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_g_provider::test_G01_malformed_200_body_is_a_provider_error[json_list_200-resp1]": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_g_provider::test_G01_malformed_200_body_is_a_provider_error[choices_null_entry-resp2]": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_g_provider::test_G01_malformed_200_body_is_a_provider_error[empty_body_200-resp3]": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_g_provider::test_G02_gemini_null_text_part": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_g_provider::test_G03_retry_after_values[nan]": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_g_provider::test_G03_retry_after_values[-5]": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_g_provider::test_G03_retry_after_values[inf]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_g_provider::test_G03_retry_after_values[Wed, 21 Oct 2026 07:28:00 GMT]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_g_provider::test_G03_retry_after_values[1e9]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_g_provider::test_G04_retries_are_capped_for_the_live_server": {
+      "status": "PASS"
+    },
+    "qa.tests.test_g_provider::test_G05_grown_retry_with_single_attempt": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_g_provider::test_G06_grown_retry_on_last_attempt_is_never_sent": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_g_provider::test_G07_wrong_shape_cache_entry_is_a_miss": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_g_provider::test_G08_provider_error_bodies_are_streamed_to_clients": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_g_provider::test_G09_fallback_used_for_verifier_only": {
+      "status": "PASS"
+    },
+    "qa.tests.test_g_provider::test_G10_completion_model_reports_cost_on_cache_hit": {
+      "status": "PASS"
+    },
+    "qa.tests.test_g_provider::test_G11_rate_limit_from_sample_reported": {
+      "status": "PASS"
+    },
+    "qa.tests.test_hj_live::test_H01_disconnect_releases_slot_and_stops_work": {
+      "status": "PASS"
+    },
+    "qa.tests.test_hj_live::test_H02_every_stream_ends_with_final_or_error": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_hj_live::test_H03_concurrency_cap_holds": {
+      "status": "PASS"
+    },
+    "qa.tests.test_hj_live::test_J01_load_against_fake[1]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_hj_live::test_J01_load_against_fake[10]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_hj_live::test_J01_load_against_fake[50]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_hj_live::test_J02_soak_memory": {
+      "status": "PASS"
+    },
+    "qa.tests.test_i_retrieval_state::test_I01_retry_after_is_unbounded_while_holding_the_global_lock": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_i_retrieval_state::test_I02_corrupt_cache_entry_poisons_the_query": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_i_retrieval_state::test_I03_empty_result_is_cached_forever": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_i_retrieval_state::test_I04_non_numeric_retry_after": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_i_retrieval_state::test_I05_lock_serialises_queries_behind_a_slow_fetch": {
+      "status": "PASS"
+    },
+    "qa.tests.test_i_retrieval_state::test_I06_injected_passage_reaches_the_model_unfenced": {
+      "status": "PASS"
+    },
+    "qa.tests.test_i_retrieval_state::test_I07_no_state_leaks_between_requests": {
+      "status": "PASS"
+    },
+    "qa.tests.test_kmq_server::test_Q01_text_length_boundary[999-200]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_kmq_server::test_Q01_text_length_boundary[1000-200]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_kmq_server::test_Q01_text_length_boundary[1001-413]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_kmq_server::test_Q02_text_length_counts_after_strip_and_in_code_points": {
+      "status": "PASS"
+    },
+    "qa.tests.test_kmq_server::test_Q03_daily_quota_boundary": {
+      "status": "PASS"
+    },
+    "qa.tests.test_kmq_server::test_Q04_per_minute_boundary_and_retry_after": {
+      "status": "PASS"
+    },
+    "qa.tests.test_kmq_server::test_Q05_rejections_consume_the_callers_rate_budget": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_kmq_server::test_Q06_failed_query_consumes_quota": {
+      "status": "PASS"
+    },
+    "qa.tests.test_kmq_server::test_K01_rate_limiter_memory_is_bounded_under_distinct_addresses": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_kmq_server::test_K02_rate_limiter_cost_per_check_after_10k_keys": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_kmq_server::test_K03_rate_limiter_window_boundary": {
+      "status": "PASS"
+    },
+    "qa.tests.test_kmq_server::test_K04_daily_quota_resets_on_utc_day_change": {
+      "status": "PASS"
+    },
+    "qa.tests.test_kmq_server::test_K05_security_headers": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_kmq_server::test_K06_upload_is_fully_received_before_size_check": {
+      "status": "PASS"
+    },
+    "qa.tests.test_kmq_server::test_K07_oversized_text_field_rejected_cleanly": {
+      "status": "PASS"
+    },
+    "qa.tests.test_kmq_server::test_K08_image_type_is_trusted_from_the_client": {
+      "status": "PASS"
+    },
+    "qa.tests.test_kmq_server::test_K09_engine_exception_message_not_leaked": {
+      "status": "PASS"
+    },
+    "qa.tests.test_kmq_server::test_M01_error_schema_is_consistent": {
+      "status": "CONFIRMED_FAIL",
+      "fail_rate": "3/3",
+      "runs": [
+        "fail",
+        "fail",
+        "fail"
+      ]
+    },
+    "qa.tests.test_kmq_server::test_M02_docs_endpoints_exposed": {
+      "status": "PASS"
+    },
+    "qa.tests.test_kmq_server::test_M03_status_codes_for_media_errors": {
+      "status": "PASS"
+    },
+    "qa.tests.test_l_fuzz::test_L01_calculator_raises_only_calcerror": {
+      "status": "PASS"
+    },
+    "qa.tests.test_l_fuzz::test_L02_parse_probability_in_unit_interval": {
+      "status": "PASS"
+    },
+    "qa.tests.test_l_fuzz::test_L03_answer_extractors_never_raise": {
+      "status": "PASS"
+    },
+    "qa.tests.test_l_fuzz::test_L04_estimator_and_planner_on_hostile_text": {
+      "status": "PASS"
+    },
+    "qa.tests.test_l_fuzz::test_L05_fuzz_failures_summary": {
+      "status": "PASS"
+    },
+    "qa.tests.test_p3_invariants::test_P3_01_trace_invariants[fact_ok-tuned]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_p3_invariants::test_P3_01_trace_invariants[fact_ok-tuned-budget]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_p3_invariants::test_P3_01_trace_invariants[fact_ok-rules]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_p3_invariants::test_P3_01_trace_invariants[math_agree-tuned]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_p3_invariants::test_P3_01_trace_invariants[math_agree-tuned-budget]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_p3_invariants::test_P3_01_trace_invariants[math_agree-rules]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_p3_invariants::test_P3_01_trace_invariants[math_split_escalate-tuned]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_p3_invariants::test_P3_01_trace_invariants[math_split_escalate-tuned-budget]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_p3_invariants::test_P3_01_trace_invariants[math_split_escalate-rules]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_p3_invariants::test_P3_01_trace_invariants[math_retry_then_ok-tuned]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_p3_invariants::test_P3_01_trace_invariants[math_retry_then_ok-tuned-budget]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_p3_invariants::test_P3_01_trace_invariants[math_retry_then_ok-rules]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_p3_invariants::test_P3_01_trace_invariants[multihop-tuned]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_p3_invariants::test_P3_01_trace_invariants[multihop-tuned-budget]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_p3_invariants::test_P3_01_trace_invariants[multihop-rules]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_p3_invariants::test_P3_01_trace_invariants[top_error-tuned]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_p3_invariants::test_P3_01_trace_invariants[top_error-tuned-budget]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_p3_invariants::test_P3_01_trace_invariants[top_error-rules]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_p3_invariants::test_P3_01_trace_invariants[calc-tuned]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_p3_invariants::test_P3_01_trace_invariants[calc-tuned-budget]": {
+      "status": "PASS"
+    },
+    "qa.tests.test_p3_invariants::test_P3_01_trace_invariants[calc-rules]": {
+      "status": "PASS"
+    }
+  }
+}

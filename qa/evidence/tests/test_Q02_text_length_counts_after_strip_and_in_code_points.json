@@ -1,0 +1,7 @@
+{
+  "test": "qa/tests/test_kmq_server.py::test_Q02_text_length_counts_after_strip_and_in_code_points",
+  "started": "2026-12-05T13:05:17",
+  "padded": 200,
+  "emoji": 200,
+  "outcome": "passed"
+}

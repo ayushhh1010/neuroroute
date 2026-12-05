@@ -1,0 +1,29 @@
+{
+  "test": "qa/tests/test_p3_invariants.py::test_P3_01_trace_invariants[multihop-rules]",
+  "started": "2026-12-05T13:05:49",
+  "policy": "rules",
+  "stop": "confident",
+  "answer": "Delta Country",
+  "problems": [],
+  "calls": [
+    [
+      "rag",
+      "medium",
+      0,
+      false
+    ],
+    [
+      "rag",
+      "medium",
+      1,
+      false
+    ],
+    [
+      "rag",
+      "medium",
+      2,
+      false
+    ]
+  ],
+  "outcome": "passed"
+}

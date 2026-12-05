@@ -1,0 +1,10 @@
+{
+  "test": "qa/tests/test_kmq_server.py::test_K06_upload_is_fully_received_before_size_check",
+  "started": "2026-12-05T13:05:34",
+  "status": 413,
+  "seconds": 0.11,
+  "body": {
+    "error": "file larger than 4 MB"
+  },
+  "outcome": "passed"
+}

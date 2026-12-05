@@ -1,0 +1,6 @@
+{
+  "test": "qa/tests/test_kmq_server.py::test_Q06_failed_query_consumes_quota",
+  "started": "2026-12-05T13:05:18",
+  "remaining_after_failed_query": 4,
+  "outcome": "passed"
+}

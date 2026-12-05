@@ -1,0 +1,7 @@
+{
+  "test": "qa/tests/test_kmq_server.py::test_K07_oversized_text_field_rejected_cleanly",
+  "started": "2026-12-05T13:05:34",
+  "status": 400,
+  "body": "{\"detail\":\"Field exceeded maximum size of 1024KB.\"}",
+  "outcome": "passed"
+}

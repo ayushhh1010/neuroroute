@@ -1,0 +1,8 @@
+{
+  "test": "qa/tests/test_hj_live.py::test_J02_soak_memory",
+  "started": "2026-12-05T13:04:16",
+  "heap_at_100_mb": 6.5,
+  "heap_at_600_mb": 7.6,
+  "growth_mb": 1.07,
+  "outcome": "passed"
+}

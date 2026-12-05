@@ -1,0 +1,7 @@
+{
+  "test": "qa/tests/test_g_provider.py::test_G11_rate_limit_from_sample_reported",
+  "started": "2026-12-05T13:03:58",
+  "answer": "Canberra",
+  "calls": 2,
+  "outcome": "passed"
+}

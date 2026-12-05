@@ -1,0 +1,6 @@
+{
+  "test": "qa/tests/test_e_tools.py::test_E05_timeout_is_honoured_under_output_flood",
+  "started": "2026-12-05T13:03:43",
+  "wall_s": 2.43,
+  "outcome": "passed"
+}

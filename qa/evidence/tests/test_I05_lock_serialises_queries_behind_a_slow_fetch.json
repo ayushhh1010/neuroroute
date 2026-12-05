@@ -1,0 +1,6 @@
+{
+  "test": "qa/tests/test_i_retrieval_state.py::test_I05_lock_serialises_queries_behind_a_slow_fetch",
+  "started": "2026-12-05T13:05:15",
+  "fast_query_waited_s": 1.02,
+  "outcome": "passed"
+}
