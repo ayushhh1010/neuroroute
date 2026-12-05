@@ -6,4 +6,8 @@ export default defineConfig({
   base: "./",
   plugins: [react()],
   server: { proxy: { "/api": "http://127.0.0.1:8000" } },
+  build: {
+    // Never inline fonts as data: URLs. The server's CSP (default-src 'self') would block them.
+    assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf)$/.test(file) ? false : undefined),
+  },
 });
