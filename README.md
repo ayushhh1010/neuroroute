@@ -1,6 +1,14 @@
 # NeuroRoute
 
-[![CI](https://github.com/ayushhh1010/neuroroute/actions/workflows/ci.yml/badge.svg)](https://github.com/ayushhh1010/neuroroute/actions/workflows/ci.yml)
+<p align="center">
+  <a href="https://huggingface.co/spaces/ayushhh1010/neuroroute"><img alt="Hugging Face Space" src="https://img.shields.io/badge/%F0%9F%A4%97%20Space-live%20demo-FFD21E"></a>
+  <a href="https://neuroroute-uhh2.onrender.com"><img alt="Render" src="https://img.shields.io/badge/Render-API-46E3B7?logo=render&logoColor=white"></a>
+  <a href="https://github.com/ayushhh1010/neuroroute/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/ayushhh1010/neuroroute/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
+  <img alt="Free tiers only" src="https://img.shields.io/badge/cost-free%20tiers%20only-brightgreen">
+  <img alt="SNH'26 AI track" src="https://img.shields.io/badge/SNH'26-SNH--AI--02-8A2BE2">
+</p>
 
 An adaptive inference router. NeuroRoute decides, for each query:
 
@@ -10,6 +18,13 @@ An adaptive inference router. NeuroRoute decides, for each query:
 - when to stop.
 
 It records the cost and latency of every step. Built for SNH'26 (AI track, problem SNH-AI-02).
+
+[Live demo](https://huggingface.co/spaces/ayushhh1010/neuroroute) · [Results](#results) ·
+[Run it locally](#run-it-locally) · [Disclosure](DISCLOSURE.md) · [QA report](qa/report/REPORT.md)
+
+<p align="center">
+  <a href="https://huggingface.co/spaces/ayushhh1010/neuroroute"><img src="docs/demo_trace.jpg" alt="A recorded math run in the demo: plan, small-model program, sandbox, self-consistency, verifier, then the answer with latency and cost"></a>
+</p>
 
 Everything runs on free tiers. Small and medium models run locally through Ollama. The large model
 and the verifier run on Groq's free tier, and vision uses Gemini's.
@@ -206,13 +221,13 @@ config hash and live-call count is in `results/runs/meta.jsonl`.
 
 ## Hosted demo
 
-There are two pieces, both on free plans. The live service is deployed at
-https://neuroroute-uhh2.onrender.com; the Space is not deployed yet.
+There are two pieces, both on free plans:
 
-- **Static demo** (Hugging Face Space, planned). The built web app with the recorded traces and
-  results. It makes no model calls.
-- **Live queries** ([Render free web service](https://neuroroute-uhh2.onrender.com)). The `Dockerfile` serves the API and the UI from one
-  container. It runs the `hosted` profile, with every tier on a free API because Render has no GPU.
+- **Static demo** ([Hugging Face Space](https://huggingface.co/spaces/ayushhh1010/neuroroute)).
+  This is the built web app with the recorded traces and results, and it is always on. It makes no
+  model calls itself; its "Ask live" tab sends questions to the Render service below.
+- **Live queries** ([Render free web service](https://neuroroute-uhh2.onrender.com)). The
+  `Dockerfile` serves the API and the UI from one container. It runs the `hosted` profile, with every tier on a free API because Render has no GPU.
   `render.yaml` is a Render Blueprint: create the Blueprint from this repository and Render asks
   for `GROQ_API_KEY` and `GEMINI_API_KEY`.
 
