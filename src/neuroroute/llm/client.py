@@ -191,6 +191,15 @@ class LLMClient:
                     comp = await provider.complete(req)
                     self.calls_made += 1
                     self._pace(req.model, comp)
+            except (ValueError, TypeError, AttributeError, KeyError, IndexError) as bad:
+                # A 200 whose body is not the expected JSON (an HTML error page, a list, nulls).
+                exc = ProviderError(
+                    f"{spec.provider} returned a malformed response: {bad!r}"[:300], retryable=True
+                )
+                last = exc
+                delay = min(retry.max_delay_s, retry.base_delay_s * 2 ** (attempt - 1))
+                await asyncio.sleep(delay)
+                continue
             except ProviderError as exc:
                 last = exc
                 if not exc.retryable:
@@ -214,5 +223,6 @@ class LLMClient:
             if comp.text:
                 self.cache.put(key, comp)
             return comp, attempt
-        assert last is not None
+        if last is None:  # every attempt returned no text (token budget spent on reasoning)
+            raise ProviderError(f"{spec.model} returned no text", retryable=False)
         raise last

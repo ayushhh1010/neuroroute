@@ -67,14 +67,22 @@ def test_E02_escape_output_reaches_the_http_client(hosted, evidence) -> None:
     """End to end: the small model's program escapes, and its stdout is streamed to the
     caller in the tool step's 'output'."""
     sink = Sink()
-    script = {("pot", "*"): f"```python\n{MATCH_ESCAPE}\n```", ("verify", "*"): "P(correct) = 0.1",
-              ("cot", "*"): "Final answer: 1"}
+    script = {
+        ("pot", "*"): f"```python\n{MATCH_ESCAPE}\n```",
+        ("verify", "*"): "P(correct) = 0.1",
+        ("cot", "*"): "Final answer: 1",
+    }
     app, _ = make_app(hosted, script, sink=sink)
     with TestClient(app) as c:
         r = c.post("/api/ask", data={"text": "A shop sells 3 pens for 2 dollars each. Total cost?"})
     ev = events_of(r.text)
-    leaked = [e for e in ev if e["type"] == "step_end" and e["result"]["step"]["kind"] == "tool"
-              and "ESCAPED" in (e["result"].get("output") or "")]
+    leaked = [
+        e
+        for e in ev
+        if e["type"] == "step_end"
+        and e["result"]["step"]["kind"] == "tool"
+        and "ESCAPED" in (e["result"].get("output") or "")
+    ]
     evidence.update(leaked_events=leaked[:1], types=[e["type"] for e in ev])
     assert not leaked, "sandbox escape output streamed to the client"
 
@@ -94,8 +102,9 @@ def test_E04_output_flood_is_bounded_in_the_parent(evidence) -> None:
     wall = time.perf_counter() - t
     _, peak = tracemalloc.get_traced_memory()
     tracemalloc.stop()
-    evidence.update(wall_s=round(wall, 2), parent_peak_mb=round(peak / 2**20, 1),
-                    timed_out=res.timed_out)
+    evidence.update(
+        wall_s=round(wall, 2), parent_peak_mb=round(peak / 2**20, 1), timed_out=res.timed_out
+    )
     assert peak < 64 * 2**20, f"parent buffered {peak / 2**20:.0f} MB of child output"
 
 
@@ -131,6 +140,7 @@ def test_E07_calculator_crash_fails_the_whole_query(hosted, question, evidence) 
     with TestClient(app) as c:
         r = c.post("/api/ask", data={"text": question})
     ev = events_of(r.text)
-    evidence.update(status=r.status_code, last=ev[-1] if ev else None,
-                    types=[e["type"] for e in ev])
+    evidence.update(
+        status=r.status_code, last=ev[-1] if ev else None, types=[e["type"] for e in ev]
+    )
     assert ev and ev[-1]["type"] == "final", f"stream ended with {ev[-1] if ev else 'nothing'}"

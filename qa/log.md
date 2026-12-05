@@ -126,3 +126,11 @@ Trace invariants and self-report checks ran over 7 scenarios × 3 policies: 21 o
   - the 400 MB child gets `MemoryError` and the parent survives;
   - normal math programs work.
 - `git status` shows only `.claude/` and `qa/` as untracked, so no application file changed.
+
+## Fixes applied (2026-12-05)
+
+- `patches/suggested_fixes.diff` applied to `src/`, with regression tests added in `tests/test_engine.py` and `tests/test_tools.py`.
+- App suite: 136 passed (`qa/evidence/app_suite_after_fixes.txt`).
+- QA suite on the fixed source: 109 of 111 pass (`qa/evidence/junit_after_fixes.xml`). F10 and G06 are still open, as expected.
+- `ruff check` and `ruff format --check` are clean across the repo. `qa/**` is exempt from E501 for long payload strings.
+- Built UI served with the new CSP: the Ask live, Recorded runs and Results tabs all render, and there are no CSP violations in the console (only the expected `config.json` 404).

@@ -18,9 +18,9 @@ QA = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(QA))
 
 import uvicorn  # noqa: E402
+
 from harness import guard  # noqa: E402
 from harness.build import hosted_settings, make_app  # noqa: E402
-
 from neuroroute.config import ROOT  # noqa: E402
 
 guard.strip_secrets_from_env()

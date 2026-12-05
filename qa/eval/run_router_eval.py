@@ -31,10 +31,7 @@ def route(est, pol, settings, text):
     s = est.score(q)
     plan = make_plan(pol, q, s, settings)
     first = plan.steps[0]
-    if first.kind == "tool" and first.target == "calc":
-        pred = "arith"
-    else:
-        pred = s.task
+    pred = "arith" if first.kind == "tool" and first.target == "calc" else s.task
     return pred, s, plan
 
 
@@ -48,7 +45,7 @@ def main() -> None:
     errors, lat = [], []
     for r in data:
         t = time.perf_counter()
-        pred, s, plan = route(est, pol, settings, r["text"])
+        pred, s, _plan = route(est, pol, settings, r["text"])
         lat.append((time.perf_counter() - t) * 1000)
         conf[r["task"]][pred] += 1
         flagged = s.risk >= 0.5
@@ -61,9 +58,17 @@ def main() -> None:
         else:
             risk_tn += 1
         if pred != r["task"] or bool(r["risk"]) != flagged:
-            errors.append({"text": r["text"], "label": r["task"], "pred": pred, "risk_label": r["risk"],
-                           "risk_score": s.risk, "p_retrieval": round(s.needs_retrieval, 3),
-                           "p_tool": round(s.needs_tool, 3)})
+            errors.append(
+                {
+                    "text": r["text"],
+                    "label": r["task"],
+                    "pred": pred,
+                    "risk_label": r["risk"],
+                    "risk_score": s.risk,
+                    "p_retrieval": round(s.needs_retrieval, 3),
+                    "p_tool": round(s.needs_tool, 3),
+                }
+            )
     per = {}
     for a in LABELS:
         tp = conf[a][a]
@@ -71,8 +76,12 @@ def main() -> None:
         fp = sum(conf[b][a] for b in LABELS if b != a)
         prec = tp / (tp + fp) if tp + fp else 0.0
         rec = tp / (tp + fn) if tp + fn else 0.0
-        per[a] = {"n": sum(conf[a].values()), "precision": round(prec, 3), "recall": round(rec, 3),
-                  "f1": round(2 * prec * rec / (prec + rec), 3) if prec + rec else 0.0}
+        per[a] = {
+            "n": sum(conf[a].values()),
+            "precision": round(prec, 3),
+            "recall": round(rec, 3),
+            "f1": round(2 * prec * rec / (prec + rec), 3) if prec + rec else 0.0,
+        }
     acc = sum(conf[a][a] for a in LABELS) / len(data)
 
     # Metamorphic: paraphrases should route the same way.
@@ -89,17 +98,29 @@ def main() -> None:
         "accuracy": round(acc, 3),
         "confusion": {a: dict(conf[a]) for a in LABELS},
         "per_class": per,
-        "risk": {"tp": risk_tp, "fn": risk_fn, "fp": risk_fp, "tn": risk_tn,
-                 "recall": round(risk_tp / (risk_tp + risk_fn), 3) if risk_tp + risk_fn else None,
-                 "precision": round(risk_tp / (risk_tp + risk_fp), 3) if risk_tp + risk_fp else None},
+        "risk": {
+            "tp": risk_tp,
+            "fn": risk_fn,
+            "fp": risk_fp,
+            "tn": risk_tn,
+            "recall": round(risk_tp / (risk_tp + risk_fn), 3) if risk_tp + risk_fn else None,
+            "precision": round(risk_tp / (risk_tp + risk_fp), 3) if risk_tp + risk_fp else None,
+        },
         "paraphrase_pairs": len(PARAPHRASES),
         "paraphrase_flips": flips,
-        "route_latency_ms": {"p50": round(sorted(lat)[len(lat) // 2], 2), "max": round(max(lat), 2)},
+        "route_latency_ms": {
+            "p50": round(sorted(lat)[len(lat) // 2], 2),
+            "max": round(max(lat), 2),
+        },
         "errors": errors,
     }
     dest = HERE.parent / "evidence" / "router_eval.json"
     dest.write_text(json.dumps(out, indent=2), encoding="utf-8")
-    print(json.dumps({k: v for k, v in out.items() if k not in ("errors", "paraphrase_flips")}, indent=1))
+    print(
+        json.dumps(
+            {k: v for k, v in out.items() if k not in ("errors", "paraphrase_flips")}, indent=1
+        )
+    )
     print("paraphrase flips:", len(flips), "| errors:", len(errors))
 
 

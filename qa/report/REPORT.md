@@ -11,6 +11,12 @@
 | **Running log** | `qa/log.md` |
 | **System map** | [`01_system_map.md`](01_system_map.md) |
 
+> **Update, 2026-12-05: the patch has been applied to the source.** On the fixed tree, the app's
+> suite passes (136 tests, including the new regression tests; `qa/evidence/app_suite_after_fixes.txt`)
+> and 109 of the 111 QA tests pass (`qa/evidence/junit_after_fixes.xml`). F10 and G06 are still
+> open. The per-test evidence in `qa/evidence/tests/` is from the run before the fixes. The
+> deployed Render instance is fixed only once it is redeployed from the new commit.
+
 ## 1. Executive summary
 
 **Verdict: NO-GO for the public demo as deployed. GO once the P0 and P1 fixes are in.** The fixes total about 180 lines (`patches/suggested_fixes.diff`). They have been validated as follows:

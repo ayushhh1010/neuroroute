@@ -10,7 +10,6 @@ from fastapi.testclient import TestClient
 from harness import guard
 from harness.build import make_app
 from harness.fake_llm import Sink
-
 from harness.sse import events_of
 
 POT = "```python\nprint(6 * 7)\n```"
@@ -38,7 +37,7 @@ def test_A01_health(hosted, evidence) -> None:
 
 def test_A02_fact_end_to_end(hosted, evidence) -> None:
     sink = Sink()
-    app, holder = make_app(hosted, {("rag", "large"): "Canberra"}, sink=sink)
+    app, _holder = make_app(hosted, {("rag", "large"): "Canberra"}, sink=sink)
     with TestClient(app) as c:
         r = ask(c, text="What is the capital of Australia?")
     ev = events_of(r.text)
@@ -101,8 +100,7 @@ def test_A06_image_end_to_end(hosted, evidence) -> None:
 
 def test_A07_audio_end_to_end(hosted, evidence) -> None:
     sink = Sink()
-    script = {("audio", "audio"): "What is the capital of Australia?",
-              ("rag", "large"): "Canberra"}
+    script = {("audio", "audio"): "What is the capital of Australia?", ("rag", "large"): "Canberra"}
     app, _ = make_app(hosted, script, sink=sink)
     with TestClient(app) as c:
         r = ask(c, files={"audio": ("q.wav", b"RIFF" + b"\x00" * 64, "audio/wav")})
@@ -125,8 +123,14 @@ def test_A08_presets_route_as_their_tooltip_says(hosted, evidence) -> None:
             ev = events_of(ask(c, text=p["text"]).text)
             plan = next(e["plan"] for e in ev if e["type"] == "plan")
             scores = next(e["scores"] for e in ev if e["type"] == "scores")
-            rows.append({"label": p.get("label"), "expect": p.get("expect"),
-                         "task": scores["task"], "risk": round(scores["risk"], 3),
-                         "first_step": plan["steps"][0]})
+            rows.append(
+                {
+                    "label": p.get("label"),
+                    "expect": p.get("expect"),
+                    "task": scores["task"],
+                    "risk": round(scores["risk"], 3),
+                    "first_step": plan["steps"][0],
+                }
+            )
     evidence["rows"] = rows
     assert rows

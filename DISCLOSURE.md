@@ -110,6 +110,37 @@ Changes made after the test run, for the public demo, none of which changes a re
   eval question is pure arithmetic under either version, so the calculator never ran in the eval.
 - **Plan text.** For high-risk questions, the plan now says whether the verifier will actually
   run, instead of always claiming it will.
+- **Fixes from the QA pass** (`qa/report/REPORT.md`). Each was reproduced against the fake LLM
+  before the fix and has a regression test after it:
+  - *Sandbox.* `match`/`case` statements are rejected (class patterns read attributes by name, a
+    way past the attribute check), and so are strings with attribute or index format fields such
+    as `'{0.x}'`. Output is read in a bounded way instead of buffered whole, the child's memory
+    limit is 256 MB, and only one child runs at a time. All 469 cached eval programs pass the new
+    check unchanged.
+  - *Self-consistency.* A sample whose call failed now counts as a missing vote, not as agreement,
+    so one surviving answer out of three no longer scores 1.0. No logged eval run (3,265 rows) had
+    a failed sample.
+  - *Provider responses.* A malformed body (bad JSON, missing fields) is a retryable provider error
+    and the router escalates past it, instead of the query failing with no final answer. An empty
+    reply is an error, not a blank answer. `Retry-After` values that are negative or not finite
+    are ignored, and HTTP error bodies go to the log, not to the user.
+  - *Verifier parsing.* When the verifier does not answer in the `P(correct)=x` form, only a bare
+    number counts; a stray `1` in prose ("there is 1 error") no longer reads as P = 1. Every
+    verifier output in the eval cache parses to the same value under both versions.
+  - *Caches.* A corrupt model-cache or Wikipedia-cache entry counts as a miss. Empty Wikipedia
+    results are not cached, cache files are written atomically, and Wikipedia retry waits are
+    capped at 5 s.
+  - *Server.* The per-IP rate limiter forgets idle clients, so its memory stays bounded. A request
+    over the daily quota is refused before it uses a rate-limit slot. Responses carry security
+    headers (CSP, `nosniff`, `no-referrer`, `DENY` framing), and validation errors use the same
+    `{"error": ...}` shape as the other errors.
+  - *Calculator.* Domain and overflow errors (`sqrt(-4)`, `0**-1`, huge powers) are reported as
+    calculator errors and hand the question to the model.
+  - *Vision.* A failed vision call stops with `vision_failed`, not `vision_answer`.
+
+  Two QA findings are left open: an answer whose first line is a lead-in ("The author is:") is
+  taken as that line, and a retry with doubled output tokens that is set up on the final attempt
+  is never sent, so the caller sees the earlier rate-limit error.
 
 ## Data
 

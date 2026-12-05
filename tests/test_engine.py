@@ -270,3 +270,42 @@ async def test_tuned_policy_verifies_always_and_jumps_to_top(
     assert res.route == "small:closed>self_consistency>verifier>wiki>large:rag"
     assert res.large_calls == 1
     assert res.plan is not None and res.plan.confidence_floor == 0.9
+
+
+async def test_failed_samples_are_missing_votes_not_agreement(make_engine, settings) -> None:
+    # Two of three samples fail (e.g. rate limited): the one answer left is not unanimous, so the
+    # run must not stop "confident" on it.
+    from neuroroute.llm.base import ProviderError
+
+    def script(req):
+        tier = tier_of(req, settings)
+        if tier == "large":
+            return "Canberra"
+        if tier == "verifier":
+            raise ProviderError("verifier down", retryable=False)
+        if req.sample > 0:
+            raise ProviderError("rate limited", retryable=False)
+        return "Sydney"
+
+    engine, stub = make_engine(script)
+    res = await engine.run(Query(id="sc", text="What is the capital of Australia?"))
+    sc = next(s for s in res.steps if s.step.target == "self_consistency")
+    assert sc.confidence is not None and sc.confidence < 0.5
+    assert res.stop_reason != "confident"
+    assert any(tier_of(r, settings) == "large" for r in stub.calls) or res.stop_reason.startswith(
+        "budget"
+    )
+
+
+async def test_malformed_provider_body_escalates(make_engine, settings) -> None:
+    # A 200 whose body is not the expected JSON surfaces as a retryable ProviderError.
+    settings.retry.max_attempts = 1  # no backoff waits in the test
+
+    def script(req):
+        if tier_of(req, settings) == "large":
+            return "Step 1 ... Final answer: 18"
+        raise ValueError("Expecting value: line 1 column 1 (char 0)")
+
+    engine, _ = make_engine(script)
+    res = await engine.run(Query(id="mb", text=JANET))
+    assert res.answer == "18" and res.stop_reason == "top_tier"

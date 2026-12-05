@@ -7,6 +7,8 @@ retryable (429, 5xx, timeouts, connection errors) or not. Retrying is the client
 from __future__ import annotations
 
 import base64
+import logging
+import math
 import os
 import re
 import time
@@ -18,6 +20,7 @@ import httpx
 from neuroroute.config import ProviderSpec
 from neuroroute.llm.base import Completion, ProviderError, Request
 
+log = logging.getLogger(__name__)
 _RETRYABLE_STATUS = {408, 409, 425, 429, 500, 502, 503, 504}
 
 
@@ -25,18 +28,20 @@ def _retry_after(resp: httpx.Response) -> float | None:
     value = resp.headers.get("retry-after")
     if value:
         try:
-            return float(value)
+            seconds = float(value)
         except ValueError:
             return None
+        return seconds if math.isfinite(seconds) and seconds >= 0 else None
     return None
 
 
 def _raise_for(resp: httpx.Response, provider: str) -> None:
     if resp.status_code < 400:
         return
-    body = resp.text[:500]
+    # The body (quota details, account ids) goes to the server log, not to the client stream.
+    log.warning("%s HTTP %s: %s", provider, resp.status_code, resp.text[:500])
     raise ProviderError(
-        f"{provider} HTTP {resp.status_code}: {body}",
+        f"{provider} HTTP {resp.status_code}",
         retryable=resp.status_code in _RETRYABLE_STATUS,
         retry_after_s=_retry_after(resp),
         status=resp.status_code,

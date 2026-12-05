@@ -11,9 +11,9 @@ from typing import Any
 
 SECRET_ENV = ("GROQ_API_KEY", "GEMINI_API_KEY", "HF_TOKEN", "OPENAI_API_KEY")
 _SECRET_PATTERNS = [
-    re.compile(r"gsk_[A-Za-z0-9]{10,}"),          # Groq
-    re.compile(r"AIza[0-9A-Za-z_\-]{20,}"),       # Google
-    re.compile(r"hf_[A-Za-z0-9]{20,}"),           # Hugging Face
+    re.compile(r"gsk_[A-Za-z0-9]{10,}"),  # Groq
+    re.compile(r"AIza[0-9A-Za-z_\-]{20,}"),  # Google
+    re.compile(r"hf_[A-Za-z0-9]{20,}"),  # Hugging Face
     re.compile(r"(?i)(bearer\s+)[A-Za-z0-9_\-\.]{8,}"),
     re.compile(r"(?i)(x-goog-api-key['\"]?\s*[:=]\s*['\"]?)[A-Za-z0-9_\-]{8,}"),
 ]

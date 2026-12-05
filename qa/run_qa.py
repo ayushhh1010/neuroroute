@@ -18,7 +18,16 @@ EV = QA / "evidence"
 
 
 def run(args: list[str], junit: Path) -> dict[str, str]:
-    cmd = [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", f"--junitxml={junit}", *args]
+    cmd = [
+        sys.executable,
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        f"--junitxml={junit}",
+        *args,
+    ]
     subprocess.run(cmd, cwd=QA.parent, check=False)
     out: dict[str, str] = {}
     for case in ET.parse(junit).getroot().iter("testcase"):
@@ -53,13 +62,17 @@ def main() -> None:
             results[n] = {"status": s.upper()}
             continue
         fails = reruns[n].count("fail")
-        results[n] = {"status": "CONFIRMED_FAIL" if fails == 3 else "FLAKY",
-                      "fail_rate": f"{fails}/3", "runs": reruns[n]}
+        results[n] = {
+            "status": "CONFIRMED_FAIL" if fails == 3 else "FLAKY",
+            "fail_rate": f"{fails}/3",
+            "runs": reruns[n],
+        }
     counts: dict[str, int] = {}
     for r in results.values():
         counts[r["status"]] = counts.get(r["status"], 0) + 1
-    (EV / "results.json").write_text(json.dumps({"counts": counts, "tests": results}, indent=2),
-                                     encoding="utf-8")
+    (EV / "results.json").write_text(
+        json.dumps({"counts": counts, "tests": results}, indent=2), encoding="utf-8"
+    )
     print(json.dumps(counts))
 
 

@@ -33,10 +33,17 @@ def retriever(tmp_path, handler) -> WikiRetriever:
     return w
 
 
-async def test_I01_retry_after_is_unbounded_while_holding_the_global_lock(tmp_path, wsleeps, evidence) -> None:
-    w = retriever(tmp_path, sequence(raw(429, "slow", {"retry-after": "3600"}),
-                                     wiki_ok([("Canberra", "Canberra is the capital.")])))
-    passages, hit, _ = await w.search("capital of australia")
+async def test_I01_retry_after_is_unbounded_while_holding_the_global_lock(
+    tmp_path, wsleeps, evidence
+) -> None:
+    w = retriever(
+        tmp_path,
+        sequence(
+            raw(429, "slow", {"retry-after": "3600"}),
+            wiki_ok([("Canberra", "Canberra is the capital.")]),
+        ),
+    )
+    passages, _hit, _ = await w.search("capital of australia")
     evidence.update(requested_sleeps=wsleeps, passages=len(passages))
     assert max(wsleeps) <= 10, f"waits {max(wsleeps)} s inside the global Wikipedia lock"
 
@@ -65,8 +72,13 @@ async def test_I03_empty_result_is_cached_forever(tmp_path, evidence) -> None:
 
 
 async def test_I04_non_numeric_retry_after(tmp_path, wsleeps, evidence) -> None:
-    w = retriever(tmp_path, sequence(raw(503, "x", {"retry-after": "Wed, 21 Oct 2026 07:28:00 GMT"}),
-                                     wiki_ok([("Canberra", "Canberra is the capital.")])))
+    w = retriever(
+        tmp_path,
+        sequence(
+            raw(503, "x", {"retry-after": "Wed, 21 Oct 2026 07:28:00 GMT"}),
+            wiki_ok([("Canberra", "Canberra is the capital.")]),
+        ),
+    )
     try:
         passages, _, _ = await w.search("capital of australia")
         evidence["result"] = f"{len(passages)} passages"
@@ -77,7 +89,7 @@ async def test_I04_non_numeric_retry_after(tmp_path, wsleeps, evidence) -> None:
 
 async def test_I05_lock_serialises_queries_behind_a_slow_fetch(tmp_path, evidence) -> None:
     """One slow Wikipedia fetch (5 s here) delays every other fact query on the server."""
-    gate = asyncio.Event()
+    asyncio.Event()
 
     w = WikiRetriever(tmp_path / "wiki")
 
@@ -112,7 +124,7 @@ async def test_I06_injected_passage_reaches_the_model_unfenced(hosted, evidence)
 async def test_I07_no_state_leaks_between_requests(hosted, evidence) -> None:
     from harness.fake_llm import by_call
 
-    eng, fake = make_engine(hosted, {("rag", "large"): by_call("Canberra", "Paris")})
+    eng, _fake = make_engine(hosted, {("rag", "large"): by_call("Canberra", "Paris")})
     a = await eng.run(Query(id="a", text="What is the capital of Australia?"))
     b = await eng.run(Query(id="b", text="What is the capital of France?"))
     evidence.update(a=a.answer, b=b.answer, b_steps=len(b.steps))

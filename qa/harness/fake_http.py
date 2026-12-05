@@ -16,15 +16,21 @@ import httpx
 Handler = Callable[[httpx.Request], httpx.Response]
 
 
-def mock_client(handler: Handler, *, base_url: str = "", timeout: float = 5.0,
-                log: list[httpx.Request] | None = None) -> httpx.AsyncClient:
+def mock_client(
+    handler: Handler,
+    *,
+    base_url: str = "",
+    timeout: float = 5.0,
+    log: list[httpx.Request] | None = None,
+) -> httpx.AsyncClient:
     def wrapped(request: httpx.Request) -> httpx.Response:
         if log is not None:
             log.append(request)
         return handler(request)
 
-    return httpx.AsyncClient(transport=httpx.MockTransport(wrapped), base_url=base_url,
-                             timeout=timeout)
+    return httpx.AsyncClient(
+        transport=httpx.MockTransport(wrapped), base_url=base_url, timeout=timeout
+    )
 
 
 def install(provider: Any, handler: Handler, log: list[httpx.Request] | None = None) -> None:
@@ -33,7 +39,9 @@ def install(provider: Any, handler: Handler, log: list[httpx.Request] | None = N
     provider.client = mock_client(handler, base_url=str(old.base_url), log=log)
 
 
-def groq_ok(text: str = "Canberra", finish: str = "stop", headers: dict | None = None) -> httpx.Response:
+def groq_ok(
+    text: str = "Canberra", finish: str = "stop", headers: dict | None = None
+) -> httpx.Response:
     body = {
         "choices": [{"message": {"content": text}, "finish_reason": finish}],
         "usage": {"prompt_tokens": 10, "completion_tokens": 3},
@@ -55,9 +63,11 @@ def raw(status: int, body: str | bytes, headers: dict | None = None) -> httpx.Re
 
 
 def wiki_ok(pages: list[tuple[str, str]]) -> httpx.Response:
-    body = {"query": {"pages": [
-        {"title": t, "extract": e, "index": i} for i, (t, e) in enumerate(pages)
-    ]}}
+    body = {
+        "query": {
+            "pages": [{"title": t, "extract": e, "index": i} for i, (t, e) in enumerate(pages)]
+        }
+    }
     return httpx.Response(200, content=json.dumps(body).encode())
 
 

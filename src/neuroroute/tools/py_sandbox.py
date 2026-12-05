@@ -22,9 +22,11 @@ from __future__ import annotations
 import ast
 import importlib
 import os
+import re
 import subprocess
 import sys
 import tempfile
+import threading
 import types
 from dataclasses import dataclass
 
@@ -113,6 +115,13 @@ FORBIDDEN_NAMES = {
     "__builtins__",
 }
 MAX_CODE_CHARS = 4000
+_FORMAT_FIELD_WALK = re.compile(r"\{[^{}:!]*[.\[]")
+
+
+# The server runs in 512 MB next to the parent (~260 MB), so a child must stay well below that,
+# and only one runs at a time.
+CHILD_AS_BYTES = 256 * 1024 * 1024
+_ONE_CHILD = threading.Semaphore(1)
 
 
 class SandboxViolation(ValueError):
@@ -152,15 +161,26 @@ def check_code(code: str) -> None:
             node.attr.startswith("_") or node.attr in FRAME_ATTRS or node.attr in MODULE_ATTRS
         ):
             raise SandboxViolation(f"attribute {node.attr!r} is not allowed")
-        elif isinstance(node, (ast.Global, ast.Nonlocal, ast.AsyncFunctionDef, ast.Await)):
+        elif isinstance(
+            node, (ast.Global, ast.Nonlocal, ast.AsyncFunctionDef, ast.Await, ast.Match)
+        ):
+            # match/case class patterns read attributes by name (``case C(__globals__=g)``)
+            # without an ast.Attribute node, so the attribute rules above would not see them.
             raise SandboxViolation(f"{type(node).__name__} is not allowed")
+        elif (
+            isinstance(node, ast.Constant)
+            and isinstance(node.value, str)
+            and _FORMAT_FIELD_WALK.search(node.value)
+        ):
+            # "{0.__class__}".format(x) walks attributes inside the string.
+            raise SandboxViolation("format fields with attribute or index access are not allowed")
 
 
 def _limits() -> None:  # pragma: no cover - POSIX only, runs in the child
     import resource
 
     resource.setrlimit(resource.RLIMIT_CPU, (2, 2))
-    resource.setrlimit(resource.RLIMIT_AS, (512 * 1024 * 1024, 512 * 1024 * 1024))
+    resource.setrlimit(resource.RLIMIT_AS, (CHILD_AS_BYTES, CHILD_AS_BYTES))
     resource.setrlimit(resource.RLIMIT_FSIZE, (0, 0))
 
 
@@ -194,32 +214,66 @@ def run_python(code: str, timeout_s: float = 2.0, max_output: int = 2000) -> San
         env = {"PYTHONIOENCODING": "utf-8"}
         if os.name == "nt":  # Windows needs SYSTEMROOT for the interpreter to start
             env["SYSTEMROOT"] = os.environ.get("SYSTEMROOT", r"C:\Windows")
-        try:
-            proc = subprocess.run(
-                [
-                    sys.executable,
-                    "-I",
-                    "-S",
-                    "-c",
-                    _RUNNER,
-                    ",".join(sorted(ALLOWED_IMPORTS)),
-                    ",".join(sorted(FORBIDDEN_NAMES - {"__builtins__", "__import__"})),
-                ],
-                input=code,
-                cwd=tmp,
-                env=env,
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                timeout=timeout_s,
-                preexec_fn=_limits if os.name == "posix" else None,
-                check=False,
+        args = [
+            sys.executable,
+            "-I",
+            "-S",
+            "-c",
+            _RUNNER,
+            ",".join(sorted(ALLOWED_IMPORTS)),
+            ",".join(sorted(FORBIDDEN_NAMES - {"__builtins__", "__import__"})),
+        ]
+        with _ONE_CHILD:
+            code_rc, out_b, err_b, timed_out = _run_bounded(
+                args, code, tmp, env, timeout_s, max_output
             )
-        except subprocess.TimeoutExpired:
-            return SandboxResult(ok=False, stdout="", error="timed out", timed_out=True)
-    out = proc.stdout[:max_output].strip()
-    if proc.returncode != 0:
-        err = (proc.stderr or "").strip().splitlines()
+    if timed_out:
+        return SandboxResult(ok=False, stdout="", error="timed out", timed_out=True)
+    out = out_b.decode("utf-8", "replace")[:max_output].strip()
+    if code_rc != 0:
+        err = err_b.decode("utf-8", "replace").strip().splitlines()
         return SandboxResult(ok=False, stdout=out, error=err[-1][:300] if err else "failed")
     return SandboxResult(ok=True, stdout=out)
+
+
+def _run_bounded(args, code, cwd, env, timeout_s, max_output):
+    """Run the child, keeping at most a few KB of its output: the rest is read and dropped,
+    so a program that prints in a loop cannot fill the parent's memory."""
+    proc = subprocess.Popen(
+        args,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        cwd=cwd,
+        env=env,
+        preexec_fn=_limits if os.name == "posix" else None,
+    )
+    keep = max_output * 4 + 4096
+    bufs = {"out": bytearray(), "err": bytearray()}
+
+    def pump(stream, buf):
+        while chunk := stream.read(65536):
+            if len(buf) < keep:
+                buf.extend(chunk[: keep - len(buf)])
+
+    threads = [
+        threading.Thread(target=pump, args=(proc.stdout, bufs["out"]), daemon=True),
+        threading.Thread(target=pump, args=(proc.stderr, bufs["err"]), daemon=True),
+    ]
+    for t in threads:
+        t.start()
+    try:
+        proc.stdin.write(code.encode("utf-8"))
+        proc.stdin.close()
+    except (BrokenPipeError, OSError):
+        pass
+    timed_out = False
+    try:
+        proc.wait(timeout=timeout_s)
+    except subprocess.TimeoutExpired:
+        timed_out = True
+        proc.kill()
+        proc.wait()
+    for t in threads:
+        t.join(timeout=2)
+    return proc.returncode, bytes(bufs["out"]), bytes(bufs["err"]), timed_out

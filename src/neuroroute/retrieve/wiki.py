@@ -21,6 +21,19 @@ API = "https://en.wikipedia.org/w/api.php"
 USER_AGENT = f"NeuroRoute/0.1 (https://github.com/ayushhh1010/neuroroute) httpx/{httpx.__version__}"
 
 
+MAX_RETRY_WAIT_S = 5.0  # the global lock is held while waiting
+
+
+def _wait(retry_after: str | None, attempt: int) -> float:
+    try:
+        value = float(retry_after) if retry_after else 1.5 * (attempt + 1)
+    except ValueError:
+        value = 1.5 * (attempt + 1)
+    if value != value or value < 0:  # NaN or negative
+        value = 1.5 * (attempt + 1)
+    return min(value, MAX_RETRY_WAIT_S)
+
+
 class WikiRetriever:
     def __init__(self, cache_dir: Path, timeout_s: float = 10.0) -> None:
         self.cache_dir = cache_dir
@@ -39,8 +52,13 @@ class WikiRetriever:
         was measured when the page was first fetched (0.0 for entries cached before that was
         recorded)."""
         path = self._cache_path(query, k)
+        data = None
         if path.exists():
-            data = orjson.loads(path.read_bytes())
+            try:
+                data = orjson.loads(path.read_bytes())
+            except orjson.JSONDecodeError:  # torn or corrupt entry: fetch again
+                data = None
+        if data is not None:
             if isinstance(data, list):  # older entries: passages only
                 return [Passage(**p) for p in data], True, 0.0
             return [Passage(**p) for p in data["passages"]], True, float(data["fetch_ms"])
@@ -69,7 +87,7 @@ class WikiRetriever:
                     continue
                 if resp.status_code == 429 or resp.status_code >= 500:
                     last_exc = RuntimeError(f"HTTP {resp.status_code}")
-                    await asyncio.sleep(float(resp.headers.get("retry-after", 1.5 * (attempt + 1))))
+                    await asyncio.sleep(_wait(resp.headers.get("retry-after"), attempt))
                     continue
                 if resp.status_code >= 400:  # e.g. 403 robot policy: retrying will not help
                     raise RuntimeError(
@@ -86,10 +104,13 @@ class WikiRetriever:
             if (p.get("extract") or "").strip()
         ]
         fetch_ms = (time.perf_counter() - t0) * 1000
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(
-            orjson.dumps({"passages": [p.__dict__ for p in passages], "fetch_ms": fetch_ms})
-        )
+        if passages:  # an empty result may be transient; do not pin it forever
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_suffix(".tmp")
+            tmp.write_bytes(
+                orjson.dumps({"passages": [p.__dict__ for p in passages], "fetch_ms": fetch_ms})
+            )
+            tmp.replace(path)
         return passages, False, fetch_ms
 
     async def aclose(self) -> None:

@@ -63,7 +63,9 @@ _ANY_PROB = re.compile(r"\b(0(?:\.\d+)?|1(?:\.0+)?|\.\d+)\b")
 def parse_probability(text: str) -> float | None:
     m = _PROB.search(text)
     if not m:
-        nums = _ANY_PROB.findall(text)
+        # Only a reply that is just a number counts; prose numbers ("Step 1", "1 error") don't.
+        bare = text.strip().rstrip(".")
+        nums = [bare] if _ANY_PROB.fullmatch(bare) else []
         if not nums:
             low = text.lower()
             if "incorrect" in low or low.strip().startswith("no"):

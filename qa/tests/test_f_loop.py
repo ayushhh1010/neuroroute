@@ -25,40 +25,58 @@ async def test_F01_failed_samples_do_not_count_as_agreement(hosted, evidence) ->
     """Samples 1 and 2 fail (rate limit, non-retryable after the cap) and the verifier fails.
     One surviving answer must not produce self-consistency 1.0 and a confident stop."""
     err = hard_error(429)
-    script = {("pot", "small"): by_sample(POT41, err, err), ("verify", "*"): err,
-              ("cot", "large"): "Final answer: 42"}
+    script = {
+        ("pot", "small"): by_sample(POT41, err, err),
+        ("verify", "*"): err,
+        ("cot", "large"): "Final answer: 42",
+    }
     eng, fake = make_engine(hosted, script)
     events, final = await run(eng, MATH_Q)
     conf = [e for e in events if e["type"] == "confidence"]
     res = final["result"]
-    evidence.update(confidence_events=conf, answer=res["answer"], stop=res["stop_reason"],
-                    calls=[(c["kind"], c["tier"], c["sample"], c.get("raised")) for c in fake.sink.calls])
+    evidence.update(
+        confidence_events=conf,
+        answer=res["answer"],
+        stop=res["stop_reason"],
+        calls=[(c["kind"], c["tier"], c["sample"], c.get("raised")) for c in fake.sink.calls],
+    )
     assert res["stop_reason"] != "confident", (
-        f"1 of 3 samples + failed verifier gave confidence {res['confidence']} and stopped")
+        f"1 of 3 samples + failed verifier gave confidence {res['confidence']} and stopped"
+    )
 
 
 async def test_F02_failed_samples_rules_policy(hosted, evidence) -> None:
     """Same with the rules policy (split verify mode): unanimous-of-one also skips the verifier."""
     err = hard_error(429)
-    script = {("pot", "small"): by_sample(POT41, err, err), ("verify", "*"): "P(correct) = 0.1",
-              ("*", "*"): "Final answer: 42"}
+    script = {
+        ("pot", "small"): by_sample(POT41, err, err),
+        ("verify", "*"): "P(correct) = 0.1",
+        ("*", "*"): "Final answer: 42",
+    }
     eng, fake = make_engine(hosted, script, policy="rules")
-    events, final = await run(eng, MATH_Q)
+    _events, final = await run(eng, MATH_Q)
     res = final["result"]
     verifier_calls = fake.sink.count(kind="verify")
-    evidence.update(answer=res["answer"], stop=res["stop_reason"], conf=res["confidence"],
-                    verifier_calls=verifier_calls)
+    evidence.update(
+        answer=res["answer"],
+        stop=res["stop_reason"],
+        conf=res["confidence"],
+        verifier_calls=verifier_calls,
+    )
     assert res["stop_reason"] != "confident"
 
 
 async def test_F03_non_provider_exception_at_cheap_rung_fails_whole_query(hosted, evidence) -> None:
     """A malformed provider body (ValueError) at the small rung should escalate like any other
     failed call; instead the exception leaves the stream with no final event."""
-    script = {("pot", "small"): ValueError("Expecting value: line 1 column 1"),
-              ("cot", "large"): "Final answer: 42", ("verify", "*"): "P(correct) = 0.9"}
+    script = {
+        ("pot", "small"): ValueError("Expecting value: line 1 column 1"),
+        ("cot", "large"): "Final answer: 42",
+        ("verify", "*"): "P(correct) = 0.9",
+    }
     eng, _ = make_engine(hosted, script)
     try:
-        events, final = await run(eng, MATH_Q)
+        _events, final = await run(eng, MATH_Q)
         evidence["final"] = final
         ok = final["type"] == "final" and final["result"]["answer"] == "42"
     except Exception as exc:
@@ -69,10 +87,13 @@ async def test_F03_non_provider_exception_at_cheap_rung_fails_whole_query(hosted
 
 async def test_F04_top_tier_error_still_ends_with_final(hosted, evidence) -> None:
     eng, _ = make_engine(hosted, {("rag", "large"): hard_error(500)})
-    events, final = await run(eng, "What is the capital of Australia?")
+    _events, final = await run(eng, "What is the capital of Australia?")
     res = final["result"]
-    evidence.update(answer=res["answer"], stop=res["stop_reason"],
-                    errors=[s.get("error") for s in res["steps"] if s.get("error")])
+    evidence.update(
+        answer=res["answer"],
+        stop=res["stop_reason"],
+        errors=[s.get("error") for s in res["steps"] if s.get("error")],
+    )
     assert final["type"] == "final"
     assert res["answer"] == "" and res["stop_reason"] == "top_tier"
 
@@ -81,15 +102,19 @@ async def test_F05_latency_budget_overshoot(hosted, evidence) -> None:
     """max_latency_s is only checked between rungs, and never stops the first rung. Shrink the
     budget to 0.2 s and give each call 0.25 s: how far past the budget does a run go?"""
     hosted.budget.max_latency_s = 0.2
-    script = {("pot", "small"): by_sample(POT41, POT42, POT42), ("verify", "*"): "P(correct) = 0.2",
-              ("cot", "large"): "Final answer: 42"}
+    script = {
+        ("pot", "small"): by_sample(POT41, POT42, POT42),
+        ("verify", "*"): "P(correct) = 0.2",
+        ("cot", "large"): "Final answer: 42",
+    }
     eng, fake = make_engine(hosted, script, delay_s=0.25)
     t = time.perf_counter()
-    events, final = await run(eng, MATH_Q)
+    _events, final = await run(eng, MATH_Q)
     wall = time.perf_counter() - t
     res = final["result"]
-    evidence.update(wall_s=round(wall, 2), budget_s=0.2, stop=res["stop_reason"],
-                    calls=len(fake.sink.calls))
+    evidence.update(
+        wall_s=round(wall, 2), budget_s=0.2, stop=res["stop_reason"], calls=len(fake.sink.calls)
+    )
     # Recorded, not asserted: the overshoot factor is reported in the performance section.
     assert final["type"] == "final"
 
@@ -102,13 +127,16 @@ async def test_F06_worst_case_live_wall_time_bound(hosted, evidence) -> None:
     rung0 = 3 * per_call + per_call  # three samples + verifier (sequential)
     top = per_call  # large CoT
     total = rung0 + top
-    evidence.update(per_call_s=per_call, worst_case_s=total, max_latency_budget_s=hosted.budget.max_latency_s)
+    evidence.update(
+        per_call_s=per_call, worst_case_s=total, max_latency_budget_s=hosted.budget.max_latency_s
+    )
     assert total > hosted.budget.max_latency_s  # documents the gap
 
 
 async def test_F07_samples_run_sequentially(hosted, evidence) -> None:
-    eng, fake = make_engine(hosted, {("pot", "small"): POT42, ("verify", "*"): "P(correct) = 0.9"},
-                            delay_s=0.05)
+    eng, fake = make_engine(
+        hosted, {("pot", "small"): POT42, ("verify", "*"): "P(correct) = 0.9"}, delay_s=0.05
+    )
     await run(eng, MATH_Q)
     evidence["max_in_flight"] = fake.max_in_flight
     assert fake.max_in_flight == 1
@@ -122,7 +150,9 @@ async def test_F07_samples_run_sequentially(hosted, evidence) -> None:
         ("No. The correct total is 1 dozen more.", 0.3),
     ],
 )
-async def test_F08_verifier_free_text_parsed_as_high_confidence(hosted, reply, expected_conf_max, evidence) -> None:
+async def test_F08_verifier_free_text_parsed_as_high_confidence(
+    hosted, reply, expected_conf_max, evidence
+) -> None:
     """The verifier prompt asks for P(correct)=x; when the model replies in prose, the fallback
     takes the LAST 0/1-looking number anywhere in the text."""
     from neuroroute.answers import parse_probability
@@ -140,8 +170,9 @@ async def test_F09_vision_error_reports_vision_answer(hosted, evidence) -> None:
     events = [e async for e in eng.stream(q)]
     res = events[-1]["result"]
     evidence.update(stop=res["stop_reason"], answer=res["answer"])
-    assert res["stop_reason"] != "vision_answer" or res["answer"], \
+    assert res["stop_reason"] != "vision_answer" or res["answer"], (
         "failed vision call reported as stop_reason=vision_answer with an empty answer"
+    )
 
 
 async def test_F10_multiline_answer_takes_first_line(hosted, evidence) -> None:

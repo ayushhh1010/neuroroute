@@ -7,7 +7,7 @@ import math
 
 import pytest
 from harness.build import make_engine
-from harness.fake_llm import by_sample, hard_error, rate_limited, by_call
+from harness.fake_llm import by_call, by_sample, hard_error, rate_limited
 
 from neuroroute.core.types import Query
 
@@ -15,15 +15,26 @@ POT42 = "```python\nprint(6 * 7)\n```"
 POT41 = "```python\nprint(41)\n```"
 SCENARIOS = {
     "fact_ok": ("What is the capital of Australia?", {("rag", "large"): "Canberra"}),
-    "math_agree": ("A box holds 6 rows of 7 eggs. How many eggs?",
-                   {("pot", "small"): POT42, ("verify", "*"): "P(correct) = 0.9"}),
-    "math_split_escalate": ("A box holds 6 rows of 7 eggs. How many eggs?",
-                            {("pot", "small"): by_sample(POT41, POT42, POT41),
-                             ("verify", "*"): "P(correct) = 0.2", ("cot", "large"): "Final answer: 42"}),
-    "math_retry_then_ok": ("A box holds 6 rows of 7 eggs. How many eggs?",
-                           {("pot", "small"): by_call(rate_limited(0.01), POT42),
-                            ("verify", "*"): "P(correct) = 0.9"}),
-    "multihop": ("In which country was the founder of Alpha Band born?", {("rag", "*"): "Delta Country"}),
+    "math_agree": (
+        "A box holds 6 rows of 7 eggs. How many eggs?",
+        {("pot", "small"): POT42, ("verify", "*"): "P(correct) = 0.9"},
+    ),
+    "math_split_escalate": (
+        "A box holds 6 rows of 7 eggs. How many eggs?",
+        {
+            ("pot", "small"): by_sample(POT41, POT42, POT41),
+            ("verify", "*"): "P(correct) = 0.2",
+            ("cot", "large"): "Final answer: 42",
+        },
+    ),
+    "math_retry_then_ok": (
+        "A box holds 6 rows of 7 eggs. How many eggs?",
+        {("pot", "small"): by_call(rate_limited(0.01), POT42), ("verify", "*"): "P(correct) = 0.9"},
+    ),
+    "multihop": (
+        "In which country was the founder of Alpha Band born?",
+        {("rag", "*"): "Delta Country"},
+    ),
     "top_error": ("What is the capital of Australia?", {("rag", "large"): hard_error(500)}),
     "calc": ("What is 12 times 12?", {}),
 }
@@ -57,16 +68,28 @@ async def test_P3_01_trace_invariants(hosted, name, policy, evidence) -> None:
 
     # Self-report vs reality: tiers the trace says it used vs tiers the fake was called on.
     ok_calls = [x for x in fake.sink.calls if "reply" in x]
-    trace_tiers = sorted(s["step"]["target"] for s in steps if s["step"]["kind"] == "model" and not s.get("error"))
-    real_first = sorted(x["tier"] for x in ok_calls if x["sample"] == 0 and x["kind"] in ("closed", "rag", "pot", "cot"))
+    trace_tiers = sorted(
+        s["step"]["target"] for s in steps if s["step"]["kind"] == "model" and not s.get("error")
+    )
+    real_first = sorted(
+        x["tier"]
+        for x in ok_calls
+        if x["sample"] == 0 and x["kind"] in ("closed", "rag", "pot", "cot")
+    )
     if trace_tiers != real_first:
         problems.append(f"trace model tiers {trace_tiers} != calls made {real_first}")
     trace_tokens_in = sum(s.get("tokens_in", 0) for s in steps)
-    real_tokens_in = sum(max(1, len("\n".join(m["content"] for m in x["prompt"])) // 4) for x in ok_calls)
+    real_tokens_in = sum(
+        max(1, len("\n".join(m["content"] for m in x["prompt"])) // 4) for x in ok_calls
+    )
     if trace_tokens_in != real_tokens_in:
         problems.append(f"trace tokens_in {trace_tokens_in} != provider-reported {real_tokens_in}")
 
-    evidence.update(policy=policy, stop=res["stop_reason"], answer=res["answer"],
-                    problems=problems, calls=[(x["kind"], x["tier"], x["sample"], "raised" in x)
-                                              for x in fake.sink.calls])
+    evidence.update(
+        policy=policy,
+        stop=res["stop_reason"],
+        answer=res["answer"],
+        problems=problems,
+        calls=[(x["kind"], x["tier"], x["sample"], "raised" in x) for x in fake.sink.calls],
+    )
     assert not problems, problems

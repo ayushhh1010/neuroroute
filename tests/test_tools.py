@@ -53,6 +53,9 @@ def test_calc_values(expr: str, out: str) -> None:
         "",
         "True + 1",
         "x" * 400,
+        "sqrt(-4)",
+        "0**-1",
+        "100000**63.5",
     ],
 )
 def test_calc_rejects(expr: str) -> None:
@@ -124,6 +127,11 @@ def test_sandbox_runs_math() -> None:
         "import calendar\nprint(calendar.datetime.sys)",
         "print(__loader__.load_module('posix'))",
         "def g():\n    yield 1\nprint(g().gi_frame.f_globals['__builtins__'].open)",
+        # match/case class patterns read attributes by name, with no ast.Attribute node.
+        "import fractions\nO = int.mro()[-1]\nmatch fractions.Fraction.limit_denominator:\n"
+        "    case O(__globals__=g):\n        print(g)",
+        # Format fields walk attributes inside a string.
+        "import fractions\nprint('{0.limit_denominator.__globals__}'.format(fractions.Fraction))",
     ],
 )
 def test_sandbox_rejects_unsafe(code: str) -> None:
@@ -170,3 +178,18 @@ def test_sandbox_reports_runtime_error() -> None:
 def test_sandbox_truncates_output() -> None:
     res = run_python("print('x' * 10000)", max_output=50)
     assert res.ok and len(res.stdout) <= 50
+
+
+def test_sandbox_output_flood_is_not_buffered() -> None:
+    import tracemalloc
+
+    tracemalloc.start()
+    res = run_python("while True:\n    print('x' * 100000)", timeout_s=1.0, max_output=50)
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    assert res.timed_out and peak < 32 * 2**20
+
+
+def test_sandbox_allows_number_formatting() -> None:
+    res = run_python("print('{:.2f}'.format(2 / 3))")
+    assert res.ok and res.stdout == "0.67"

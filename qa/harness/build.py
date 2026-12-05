@@ -20,9 +20,11 @@ from .fake_llm import FakeLLM, Sink
 
 class FakeWiki:
     def __init__(self, passages: list[Passage] | None = None, *, fail: BaseException | None = None):
-        self.passages = passages if passages is not None else [
-            Passage("Canberra", "Canberra is the capital city of Australia.", 3.0)
-        ]
+        self.passages = (
+            passages
+            if passages is not None
+            else [Passage("Canberra", "Canberra is the capital city of Australia.", 3.0)]
+        )
         self.fail = fail
         self.queries: list[str] = []
 
@@ -88,8 +90,15 @@ def make_engine(
     return engine, fake
 
 
-def make_app(settings: Settings, script: dict | None = None, *, static_dir: Path | None = None,
-             policy: str = "tuned", wiki: Any = None, **kw: Any):
+def make_app(
+    settings: Settings,
+    script: dict | None = None,
+    *,
+    static_dir: Path | None = None,
+    policy: str = "tuned",
+    wiki: Any = None,
+    **kw: Any,
+):
     """The real app; the engine factory returns a fake-LLM engine. Returns (app, holder) where
     holder['fake'] is filled once the app's lifespan has started."""
     holder: dict[str, Any] = {}
@@ -99,6 +108,7 @@ def make_app(settings: Settings, script: dict | None = None, *, static_dir: Path
         holder["engine"], holder["fake"] = engine, fake
         return engine
 
-    app = create_app(settings, factory, warmup=False,
-                     static_dir=static_dir or Path("Z:/qa-no-static-dir"))
+    app = create_app(
+        settings, factory, warmup=False, static_dir=static_dir or Path("Z:/qa-no-static-dir")
+    )
     return app, holder

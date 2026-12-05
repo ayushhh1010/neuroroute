@@ -113,7 +113,8 @@ class Engine:
         if first.kind == "vision":
             async for ev in self._vision(st, first):
                 yield ev
-            async for ev in self._finish(st, scores, plan, "vision_answer"):
+            reason = "vision_answer" if st.answer else "vision_failed"
+            async for ev in self._finish(st, scores, plan, reason):
                 yield ev
             return
         if first.kind == "tool" and first.target == "calc":
@@ -415,7 +416,8 @@ class Engine:
                 extra_calls.append(ec)
             except ProviderError as exc:
                 errors.append(str(exc))
-        majority, sc = agreement(answers, scores.task)
+        # A failed sample is a missing vote, not an abstention: 1 answer of 3 is not unanimous.
+        majority, sc = agreement(answers + [""] * len(errors), scores.task)
         st.answer = majority or answer
         sc_res = self._result(
             st,

@@ -35,6 +35,7 @@ class RateLimiter:
     _recent: dict[str, deque[float]] = field(default_factory=dict)
     _daily: dict[str, int] = field(default_factory=dict)
     _day: str = field(default_factory=_today)
+    _swept: float = float("-inf")
 
     def check(self, key: str) -> Decision:
         today = _today()
@@ -50,8 +51,11 @@ class RateLimiter:
             return Decision(False, "too many requests; slow down", 60.0 - (now - q[0]))
         q.append(now)
         self._daily[key] = self._daily.get(key, 0) + 1
-        if len(self._recent) > 10_000:  # bound memory under a flood of distinct addresses
-            for k in [k for k, v in self._recent.items() if not v][:5_000]:
+        if len(self._recent) > 10_000 and now - self._swept >= 1.0:
+            # Bound memory under a flood of distinct addresses: forget keys idle for 60 s (a
+            # deque that is never checked again is never emptied, so test the last timestamp).
+            self._swept = now
+            for k in [k for k, v in self._recent.items() if not v or now - v[-1] >= 60.0]:
                 del self._recent[k]
         return Decision(True)
 

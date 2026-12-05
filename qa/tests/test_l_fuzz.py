@@ -16,10 +16,39 @@ from neuroroute.answers import clean_short_answer, extract_code, math_answer, pa
 from neuroroute.tools.calc import CalcError, as_arithmetic, calc  # noqa: E402
 
 ARITH = st.text(alphabet="0123456789 +-*/^%().,$×÷−", max_size=40)
-WORDY = st.lists(st.sampled_from(
-    ["what is", "sqrt", "the square root of", "plus", "minus", "times", "divided by", "squared",
-     "cubed", "over", "x", "-", "^", "(", ")", "0", "1", "2", "9", "100000", "63.5", "-1", "1e9",
-     "%", ".", "?"]), max_size=10).map(" ".join)
+WORDY = st.lists(
+    st.sampled_from(
+        [
+            "what is",
+            "sqrt",
+            "the square root of",
+            "plus",
+            "minus",
+            "times",
+            "divided by",
+            "squared",
+            "cubed",
+            "over",
+            "x",
+            "-",
+            "^",
+            "(",
+            ")",
+            "0",
+            "1",
+            "2",
+            "9",
+            "100000",
+            "63.5",
+            "-1",
+            "1e9",
+            "%",
+            ".",
+            "?",
+        ]
+    ),
+    max_size=10,
+).map(" ".join)
 
 failures: dict[str, list] = {}
 

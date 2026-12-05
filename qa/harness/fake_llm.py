@@ -122,9 +122,15 @@ class FakeLLM:
                 if asyncio.iscoroutine(reply):
                     reply = await reply
             if isinstance(reply, BaseException):
-                self.sink.record(kind=kind, tier=tier, sample=req.sample, model=req.model,
-                                 prompt=[m.model_dump() for m in req.messages],
-                                 raised=repr(reply), max_tokens=req.max_tokens)
+                self.sink.record(
+                    kind=kind,
+                    tier=tier,
+                    sample=req.sample,
+                    model=req.model,
+                    prompt=[m.model_dump() for m in req.messages],
+                    raised=repr(reply),
+                    max_tokens=req.max_tokens,
+                )
                 raise reply
             if isinstance(reply, Completion):
                 comp = reply
@@ -141,10 +147,17 @@ class FakeLLM:
                     finish_reason="stop",
                     audio_seconds=1.0 if req.audio else None,
                 )
-            self.sink.record(kind=kind, tier=tier, sample=req.sample, model=req.model,
-                             prompt=[m.model_dump() for m in req.messages], reply=comp.text,
-                             temperature=req.temperature, seed=req.seed,
-                             max_tokens=req.max_tokens)
+            self.sink.record(
+                kind=kind,
+                tier=tier,
+                sample=req.sample,
+                model=req.model,
+                prompt=[m.model_dump() for m in req.messages],
+                reply=comp.text,
+                temperature=req.temperature,
+                seed=req.seed,
+                max_tokens=req.max_tokens,
+            )
             return comp
         finally:
             self.in_flight -= 1
@@ -154,8 +167,9 @@ class FakeLLM:
 
 
 def rate_limited(retry_after: float | None = None, status: int = 429) -> ProviderError:
-    return ProviderError(f"fake HTTP {status}", retryable=True, retry_after_s=retry_after,
-                         status=status)
+    return ProviderError(
+        f"fake HTTP {status}", retryable=True, retry_after_s=retry_after, status=status
+    )
 
 
 def hard_error(status: int = 400) -> ProviderError:

@@ -111,7 +111,12 @@ def evaluate(expr: str) -> Number:
         tree = ast.parse(expr, mode="eval")
     except SyntaxError as exc:
         raise CalcError(f"not an arithmetic expression: {exc.msg}") from exc
-    return _eval(tree)
+    try:
+        return _eval(tree)
+    except CalcError:
+        raise
+    except (ArithmeticError, ValueError, TypeError) as exc:  # sqrt(-4), 0^-1, overflow
+        raise CalcError(f"cannot evaluate: {exc}") from exc
 
 
 SIG_DIGITS = 12  # for results with no exact decimal form (1/3, sqrt(2), pi)

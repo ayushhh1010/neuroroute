@@ -57,8 +57,12 @@ class DiskCache:
             # A torn write from a crashed run: treat as a miss and let it be rewritten.
             self.misses += 1
             return None
+        try:
+            comp = Completion(**data)
+        except (TypeError, ValueError):  # an entry from another version: treat as a miss
+            self.misses += 1
+            return None
         self.hits += 1
-        comp = Completion(**data)
         comp.cache_hit = True
         return comp
 
